@@ -1,10 +1,10 @@
 # Product Requirements
 
-> **Status:** not written yet. Replace this guidance with the requirements of your own application.
+> **Status:** draft.
 
 This file describes **what** your application must do. AI agents read it before planning or implementing anything (it is loaded automatically through `opencode.jsonc`), so clear requirements lead to better code. Write it in English.
 
-Keep **how** it is built (technical decisions) in `docs/architecture.md`.
+Keep **how** it is built (technical decisions) in `docs/architecture/`.
 
 ## How to write good requirements
 
@@ -16,57 +16,39 @@ Keep **how** it is built (technical decisions) in `docs/architecture.md`.
 
 ---
 
-## 1. Product overview
+1. Product Overview
+SolarFit & Quote is a web application that solves the guesswork of sizing and mounting residential solar arrays by combining equipment selection with a physical roof-fit and hardware calculator. Target users are homeowners planning a solar purchase and local solar installers generating rapid site estimates without complex CAD software.
 
-<!--
-- What is the application called?
-- What problem does it solve, and for whom?
-- One or two sentences that describe the main idea.
--->
+2. User Stories
+As a homeowner or installer, I want to enter my roof dimensions and roof type (tiled, metal, flat) and select a panel and inverter from a catalog, so that I can see how many panels physically fit on my roof and verify inverter compatibility.
 
-## 2. Users
+As a user, I want to toggle the panel layout between portrait and landscape orientations and see a scaled visual diagram of the roof, so that I can maximize total wattage and confirm safety setbacks.
 
-<!--
-Who uses the application? Example: "a student who wants to track homework deadlines".
--->
+As an installer, I want a generated mounting hardware Bill of Materials (rails, clamps, roof hooks) and total cost estimate based on my layout, so that I know the exact parts needed for the job.
 
-## 3. User stories
+As a user, I want to save my calculated roof design under a project name and view or delete saved quotes later, so that I can compare different panel and inverter options.
 
-<!--
-Format: As a <type of user>, I want <goal> so that <reason>.
+3. In Scope (MVP)
+Equipment Catalog: Pre-seeded Supabase database of 6–8 real-world solar panels (wattage, dimensions, price) and 4–5 inverters (AC kW rating, phase, price), exposed via a read-only catalog API.
 
-1. As a ..., I want ... so that ...
-2. As a ..., I want ... so that ...
--->
+Roof & Installation Calculator: Interactive form taking roof dimensions, roof type, orientation toggle, panel choice, and inverter choice to compute grid rows/columns, usable area after safety setbacks, and DC-to-AC ratio status.
 
-## 4. Scope
+2D Roof Layout Visualizer: Live SVG or CSS Grid diagram displaying the roof boundary, setback margins, and fitted panel grid to scale.
 
-### In scope (MVP)
+Hardware BOM & Cost Summary: Automated calculation of required aluminum rails (in meters), mid/end clamps, roof hooks, and combined equipment + hardware pricing.
 
-<!-- The features you will build now. -->
+Quote Persistence: Basic CRUD flow to save a calculation snapshot to Supabase (POST /api/quotes), list saved quotes (GET /api/quotes), and delete outdated quotes (DELETE /api/quotes/:id).
 
-### Out of scope
+4. Out of Scope (Explicitly Excluded from MVP)
+User Authentication & Accounts: No login, sign-up, password reset, or multi-tenant user profiles (all saved quotes live in a shared public workspace).
 
-<!-- Features you will NOT build now (for example: user accounts, payments, mobile app). -->
+Payments & E-Commerce Checkout: No shopping cart, Stripe integration, invoicing, or inventory stock tracking.
 
-## 5. Acceptance criteria
+Satellite / Map Roof Tracing: No Google Solar API, drone imagery, or interactive polygon drawing on maps—users input rectangular dimensions manually.
 
-<!--
-For each user story, list checks that prove it works. They become your tests.
+Electrical String & Shading Simulation: No MPPT voltage string sizing, temperature derating curves, or 3D sun-path shading analysis.
 
-Story 1:
-- Given ..., when ..., then ...
-- ...
--->
+Admin Catalog UI: No web dashboard for adding/editing panels or inverters; catalog updates are handled directly in Supabase.
 
-## 6. Data
-
-<!--
-What information does the application store or show? List the main entities and their fields.
-Example: Task — title (required, max 100 characters), due date (optional), done (true/false).
-Where the data is stored is an architecture decision: see docs/architecture.md.
--->
-
-## 7. Open questions
-
-<!-- Things you have not decided yet. -->
+Native Mobile App & PDF Generation: Desktop-first responsive web UI only; no downloadable branded PDF proposals.
+the feature with a link to its file `docs/features/adminmode.md`.

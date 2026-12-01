@@ -1,0 +1,207 @@
+{
+  "equipment": [
+    {
+      "type": "panel",
+      "brand": "Jinko Solar",
+      "model": "Tiger Neo 440W",
+      "price": 145.00,
+      "wattage": 440,
+      "dimensionsMm": { "width": 1134, "height": 1762 },
+      "isActive": true
+    },
+    {
+      "type": "panel",
+      "brand": "Longi",
+      "model": "Hi-MO 6 430W",
+      "price": 138.00,
+      "wattage": 430,
+      "dimensionsMm": { "width": 1134, "height": 1722 },
+      "isActive": true
+    },
+    {
+      "type": "panel",
+      "brand": "JA Solar",
+      "model": "DeepBlue 4.0 550W",
+      "price": 175.00,
+      "wattage": 550,
+      "dimensionsMm": { "width": 1134, "height": 2278 },
+      "isActive": true
+    },
+    {
+      "type": "panel",
+      "brand": "Trina Solar",
+      "model": "Vertex S+ 450W",
+      "price": 152.00,
+      "wattage": 450,
+      "dimensionsMm": { "width": 1134, "height": 1762 },
+      "isActive": true
+    },
+    {
+      "type": "panel",
+      "brand": "SunPower",
+      "model": "Maxeon 3 400W",
+      "price": 230.00,
+      "wattage": 400,
+      "dimensionsMm": { "width": 1046, "height": 1690 },
+      "isActive": false
+    },
+    {
+      "type": "inverter",
+      "brand": "Huawei",
+      "model": "SUN2000-5KTL-L1",
+      "price": 1150.00,
+      "maxAcKw": 5.0,
+      "phases": 1,
+      "isActive": true
+    },
+    {
+      "type": "inverter",
+      "brand": "Huawei",
+      "model": "SUN2000-10KTL-M1",
+      "price": 1890.00,
+      "maxAcKw": 10.0,
+      "phases": 3,
+      "isActive": true
+    },
+    {
+      "type": "inverter",
+      "brand": "Fronius",
+      "model": "Primo GEN24 6.0",
+      "price": 2100.00,
+      "maxAcKw": 6.0,
+      "phases": 1,
+      "isActive": true
+    },
+    {
+      "type": "inverter",
+      "brand": "Deye",
+      "model": "SUN-8K-SG01LP1",
+      "price": 1650.00,
+      "maxAcKw": 8.0,
+      "phases": 1,
+      "isActive": true
+    }
+  ],
+  "installQuotes": [
+    {
+      "customerName": "Maple Ridge Family Residence",
+      "notes": "South-facing concrete tile roof, minimal chimney shading.",
+      "roof": {
+        "type": "tiled",
+        "widthM": 10.5,
+        "heightM": 5.2,
+        "orientation": "portrait"
+      },
+      "selectedEquipment": {
+        "panel": "Jinko Solar Tiger Neo 440W",
+        "inverter": "Huawei SUN2000-5KTL-L1"
+      },
+      "calculationSnapshot": {
+        "layout": { "cols": 8, "rows": 2, "totalPanels": 16 },
+        "power": { "totalDcKw": 7.04, "inverterAcKw": 5.0, "dcAcRatio": 1.41, "inverterStatus": "oversized_dc" },
+        "bom": { "totalRailMeters": 36.92, "midClamps": 28, "endClamps": 8, "roofHooks": 40 },
+        "pricing": { "equipmentCost": 3470.00, "hardwareCost": 1916.20, "totalEstimate": 5386.20 }
+      }
+    },
+    {
+      "customerName": "Maple Ridge Family Residence - Landscape Option",
+      "notes": "",
+      "roof": {
+        "type": "tiled",
+        "widthM": 10.5,
+        "heightM": 5.2,
+        "orientation": "landscape"
+      },
+      "selectedEquipment": {
+        "panel": "Jinko Solar Tiger Neo 440W",
+        "inverter": "Deye SUN-8K-SG01LP1"
+      },
+      "calculationSnapshot": {
+        "layout": { "cols": 5, "rows": 4, "totalPanels": 20 },
+        "power": { "totalDcKw": 8.8, "inverterAcKw": 8.0, "dcAcRatio": 1.1, "inverterStatus": "optimal" },
+        "bom": { "totalRailMeters": 71.92, "midClamps": 32, "endClamps": 16, "roofHooks": 72 },
+        "pricing": { "equipmentCost": 4550.00, "hardwareCost": 3573.20, "totalEstimate": 8123.20 }
+      }
+    },
+    {
+      "customerName": "Cedar Creek Workshop & Garage",
+      "notes": "Standing seam metal roof, customer wants maximum output.",
+      "roof": {
+        "type": "metal",
+        "widthM": 12.0,
+        "heightM": 6.0,
+        "orientation": "portrait"
+      },
+      "selectedEquipment": {
+        "panel": "Jinko Solar Tiger Neo 440W",
+        "inverter": "Huawei SUN2000-10KTL-M1"
+      },
+      "calculationSnapshot": {
+        "layout": { "cols": 9, "rows": 3, "totalPanels": 27 },
+        "power": { "totalDcKw": 11.88, "inverterAcKw": 10.0, "dcAcRatio": 1.19, "inverterStatus": "optimal" },
+        "bom": { "totalRailMeters": 62.79, "midClamps": 48, "endClamps": 12, "roofHooks": 66 },
+        "pricing": { "equipmentCost": 5805.00, "hardwareCost": 3229.65, "totalEstimate": 9034.65 }
+      }
+    },
+    {
+      "customerName": "Northside Community Agricultural Cooperative and Cold Storage Warehouse Expansion Project (West Wing Flat Roof Section B)",
+      "notes": "Ballasted flat roof mount with 10-degree tilt frames.",
+      "roof": {
+        "type": "flat",
+        "widthM": 16.0,
+        "heightM": 8.5,
+        "orientation": "landscape"
+      },
+      "selectedEquipment": {
+        "panel": "JA Solar DeepBlue 4.0 550W",
+        "inverter": "Huawei SUN2000-10KTL-M1"
+      },
+      "calculationSnapshot": {
+        "layout": { "cols": 6, "rows": 6, "totalPanels": 36 },
+        "power": { "totalDcKw": 19.8, "inverterAcKw": 10.0, "dcAcRatio": 1.98, "inverterStatus": "oversized_dc" },
+        "bom": { "totalRailMeters": 166.42, "midClamps": 60, "endClamps": 24, "roofHooks": 168 },
+        "pricing": { "equipmentCost": 8190.00, "hardwareCost": 8176.70, "totalEstimate": 16366.70 }
+      }
+    },
+    {
+      "customerName": "Tiny Cabin Off-Grid Shed",
+      "notes": null,
+      "roof": {
+        "type": "metal",
+        "widthM": 1.6,
+        "heightM": 2.0,
+        "orientation": "portrait"
+      },
+      "selectedEquipment": {
+        "panel": "Trina Solar Vertex S+ 450W",
+        "inverter": "Fronius Primo GEN24 6.0"
+      },
+      "calculationSnapshot": {
+        "layout": { "cols": 0, "rows": 0, "totalPanels": 0 },
+        "power": { "totalDcKw": 0, "inverterAcKw": 6.0, "dcAcRatio": 0, "inverterStatus": "no_fit" },
+        "bom": { "totalRailMeters": 0, "midClamps": 0, "endClamps": 0, "roofHooks": 0 },
+        "pricing": { "equipmentCost": 2100.00, "hardwareCost": 0, "totalEstimate": 2100.00 }
+      }
+    },
+    {
+      "customerName": "Oakwood Legacy Quote (2025)",
+      "notes": "Uses archived SunPower panel to verify historical quote integrity.",
+      "roof": {
+        "type": "tiled",
+        "widthM": 8.0,
+        "heightM": 4.5,
+        "orientation": "portrait"
+      },
+      "selectedEquipment": {
+        "panel": "SunPower Maxeon 3 400W",
+        "inverter": "Fronius Primo GEN24 6.0"
+      },
+      "calculationSnapshot": {
+        "layout": { "cols": 6, "rows": 2, "totalPanels": 12 },
+        "power": { "totalDcKw": 4.8, "inverterAcKw": 6.0, "dcAcRatio": 0.8, "inverterStatus": "optimal" },
+        "bom": { "totalRailMeters": 25.90, "midClamps": 20, "endClamps": 8, "roofHooks": 28 },
+        "pricing": { "equipmentCost": 4860.00, "hardwareCost": 1354.50, "totalEstimate": 6214.50 }
+      }
+    }
+  ]
+}

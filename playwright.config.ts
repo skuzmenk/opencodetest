@@ -1,3 +1,4 @@
+
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = Boolean(process.env.CI);
