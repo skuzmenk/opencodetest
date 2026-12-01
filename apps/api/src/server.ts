@@ -1,8 +1,27 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import express, { type Express } from 'express';
-import { listActiveEquipment } from './db.ts';
+import express, {
+  type Express,
+  type NextFunction,
+  type Request,
+  type Response,
+} from 'express';
+import { requireAdminPasscode } from './admin-auth.ts';
+import {
+  createEquipment,
+  equipmentTypeById,
+  listActiveEquipment,
+  listAllEquipment,
+  setEquipmentActive,
+  updateEquipment,
+} from './db.ts';
+import {
+  parseActiveBody,
+  parseCreateEquipment,
+  parseUpdateEquipment,
+  type FieldError,
+} from './equipment-validation.ts';
 
 interface PackageInfo {
   name: string;
@@ -21,11 +40,25 @@ export const app = express();
 // Parse JSON request bodies (needed as soon as you add POST/PUT endpoints).
 app.use(express.json());
 
+function sendValidationError(response: Response, errors: FieldError[]): void {
+  response.status(400).json({
+    error: {
+      code: 'validation_error',
+      message: errors[0]?.message ?? 'Invalid request',
+      fields: errors,
+    },
+  });
+}
+
+function sendInternalError(response: Response, message: string): void {
+  response.status(500).json({ error: { code: 'internal_error', message } });
+}
+
 app.get('/api/version', (_request, response) => {
   response.json({ name: packageInfo.name, version: packageInfo.version });
 });
 
-// Read-only panel and inverter catalog for the calculator (active items only).
+// Public, read-only catalog for the calculator: active items only.
 app.get('/api/equipment', async (_request, response) => {
   try {
     const equipment = await listActiveEquipment();
@@ -33,10 +66,111 @@ app.get('/api/equipment', async (_request, response) => {
   } catch (error) {
     // Log for the operator, but never send internal details to the client.
     console.error('GET /api/equipment failed:', error);
-    response
-      .status(500)
-      .json({ error: { code: 'internal_error', message: 'Could not load equipment' } });
+    sendInternalError(response, 'Could not load equipment');
   }
+});
+
+// Admin catalog and writes. Every /api/admin route needs the shared passcode.
+app.use('/api/admin', requireAdminPasscode);
+
+app.get('/api/admin/equipment', async (_request, response) => {
+  try {
+    const equipment = await listAllEquipment();
+    response.json({ equipment });
+  } catch (error) {
+    console.error('GET /api/admin/equipment failed:', error);
+    sendInternalError(response, 'Could not load equipment');
+  }
+});
+
+app.post('/api/admin/equipment', async (request, response) => {
+  const parsed = parseCreateEquipment(request.body);
+  if (!parsed.ok) {
+    sendValidationError(response, parsed.errors);
+    return;
+  }
+
+  try {
+    const equipment = await createEquipment(parsed.value);
+    response.status(201).json({ equipment });
+  } catch (error) {
+    console.error('POST /api/admin/equipment failed:', error);
+    sendInternalError(response, 'Could not save equipment');
+  }
+});
+
+app.put('/api/admin/equipment/:id', async (request, response) => {
+  try {
+    const existingType = await equipmentTypeById(request.params.id);
+    if (!existingType) {
+      response
+        .status(404)
+        .json({ error: { code: 'not_found', message: 'Equipment not found' } });
+      return;
+    }
+
+    const parsed = parseUpdateEquipment(request.body, existingType);
+    if (!parsed.ok) {
+      sendValidationError(response, parsed.errors);
+      return;
+    }
+
+    const equipment = await updateEquipment(request.params.id, parsed.value);
+    if (!equipment) {
+      response
+        .status(404)
+        .json({ error: { code: 'not_found', message: 'Equipment not found' } });
+      return;
+    }
+
+    response.json({ equipment });
+  } catch (error) {
+    console.error('PUT /api/admin/equipment/:id failed:', error);
+    sendInternalError(response, 'Could not save equipment');
+  }
+});
+
+app.patch('/api/admin/equipment/:id', async (request, response) => {
+  const parsed = parseActiveBody(request.body);
+  if (!parsed.ok) {
+    sendValidationError(response, parsed.errors);
+    return;
+  }
+
+  try {
+    const equipment = await setEquipmentActive(request.params.id, parsed.value);
+    if (!equipment) {
+      response
+        .status(404)
+        .json({ error: { code: 'not_found', message: 'Equipment not found' } });
+      return;
+    }
+
+    response.json({ equipment });
+  } catch (error) {
+    console.error('PATCH /api/admin/equipment/:id failed:', error);
+    sendInternalError(response, 'Could not update equipment');
+  }
+});
+
+// Malformed JSON and other body-parser errors must answer with JSON, not HTML.
+app.use((error: unknown, _request: Request, response: Response, next: NextFunction) => {
+  // Express only recognises an error handler with four parameters.
+  void next;
+  const status =
+    typeof error === 'object' && error !== null && 'status' in error
+      ? Number((error as { status: unknown }).status)
+      : 500;
+
+  if (status >= 400 && status < 500) {
+    response
+      .status(400)
+      .json({ error: { code: 'validation_error', message: 'Invalid request body' } });
+    return;
+  }
+
+  console.error('Unhandled request error:', error);
+  sendInternalError(response, 'Internal server error');
 });
 
 // Production: serve the built frontend (apps/web/dist) from Express, so the whole

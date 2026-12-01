@@ -13,6 +13,48 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-01 — Public user catalog at `/catalog`, Admin Mode at `/admin`, Home & Calculator pages, dark-gray theme & `UA`/`EN` i18n
+
+- **Context:** The application needed to become user-facing: homeowners/installers should land on a home page explaining what `SolarFit` does and showing Top Sellers (`/`), browse purchasable and installable panels and inverters at `/catalog`, calculate roof layout and mounting BOM at `/calculator`, see a dark-gray (`zinc`) branded `SolarFit` header and footer with contact details (`+380971234567`, `example@gmail.com`), switch between Ukrainian (default) and English, and access Admin Mode via a dedicated header button.
+- **Decision:** Keep the routerless `window.location.pathname` dispatch in `apps/web/src/App.tsx` with `/` rendering `HomePage`, `/catalog` rendering `PublicCatalogPage`, `/calculator` rendering `CalculatorPage` (all reading Active Equipment from `GET /api/equipment` via shared `useEquipmentCatalog`), and `/admin` rendering `CatalogPage` behind the Admin Passcode gate. Keep a lightweight `uk`/`en` dictionary in `apps/web/src/i18n.ts` (default `'uk'` in `App.tsx`, `'en'` fallback for standalone component tests) without adding an i18n library. Keep layout/BOM math pure in `apps/web/src/calculator.ts` using glossary constants (`SETBACK_M = 0.3`, `CLAMP_GAP_M = 0.02`, `ROOF_HOOK_SPACING_M = 1.0`) and transparent unit cost estimates (`RAIL_PRICE_PER_M = 18`, `CLAMP_UNIT_PRICE = 3`, `HOOK_PRICE_BY_ROOF = { tiled: 12, metal: 9, flat: 15 }`).
+- **Alternatives:** Adding `react-router` and `i18next` dependencies (unnecessary overhead for 3 routes and 2 languages); keeping Admin Mode at `/catalog` (conflicts with user expectation that `/catalog` is the public storefront/catalog).
+- **Consequences:** Links and tests pointing to Admin Mode now use `/admin` instead of `/catalog`. Hardware BOM unit prices are frontend estimates until a server-side hardware pricing table or quote snapshot endpoint is added.
+
+### 2026-12-01 — Equipment schema: one table with a type-specific check constraint
+
+- **Context:** Panels and inverters are two kinds of Equipment with different fields, but they are listed, ordered and selected together. The catalog needs archive/restore rather than deletion, and the fields must be enforced below the API so a bad write cannot create a half-filled row.
+- **Decision:** One `equipment` table with the shared columns (`id`, `type`, `brand`, `model`, `price`, `is_active`, `created_at`) and the type-specific columns left nullable (`wattage`, `width_mm`, `height_mm` vs `max_ac_kw`, `phases`). A table-level check requires exactly the columns of the row's `type`, plus checks for `type`, `phases` and positive values. `is_active` defaults to `true`; there is no delete path. Index `equipment_type_active_idx` on `(type, is_active)` supports both list queries, which order by `type, brand, model`.
+- **Alternatives:** Two tables (`panels`, `inverters`) with a union in the API (duplicated queries, ordering and archive logic for two nearly identical shapes); a JSON `attributes` column (no constraints, weaker typing in `pg`); separate columns without the table-level check (rows could mix panel and inverter fields).
+- **Consequences:** Adding a third Equipment Type means a nullable column set plus a new branch in the check, mapper and validator. The check constraint makes the mapper's assumption explicit: a row with a missing type-specific column is corrupt, so mapping throws instead of returning `0`. `numeric` columns come back as strings and are converted at the data boundary.
+
+### 2026-12-01 — Validation errors carry `fields`; one JSON error middleware
+
+- **Context:** The decided error shape was `{ error: { code, message } }`, which cannot tell a form which field failed. The Admin Mode forms need that, and a malformed JSON body would otherwise produce an HTML response from body-parser.
+- **Decision:** Keep the shape and extend it only for `validation_error`: `{ "error": { "code": "validation_error", "message": "…", "fields": [{ "field": "price", "message": "…" }] } }`, where `message` repeats the first field message. Add one four-argument error middleware as the last `app.use`: body-parser client errors (`4xx`) become `400 validation_error` with a generic message, anything else becomes `500 internal_error` and is logged. Validation stays hand-written in `equipment-validation.ts` as pure functions that return `{ ok: true, value }` or `{ ok: false, errors }`, and the forms mirror the same rules.
+- **Alternatives:** A separate error body per endpoint (inconsistent clients); a validation library such as Zod (a dependency, and the rules are still mirrored by hand in the form); letting body-parser's HTML error page through (breaks the JSON contract and leaks stack traces in development).
+- **Consequences:** `fields` is optional, so the earlier decision stays valid for every other error. The middleware returns `400` even for `413`/`415` body-parser statuses. The client currently shows a single message for server errors and does not map `fields` onto inputs (see `frontend.md`). Validation rules exist twice (server and form) and must be changed together.
+
+### 2026-12-01 — Data access: TLS resolution and fail-loud row mapping
+
+- **Context:** The same code connects to a managed Postgres in production and to a local one in development, and `pg` returns `numeric` columns as strings. Mapping a panel row with a silent `?? 0` would hide corrupt data behind a wrong wattage.
+- **Decision:** `createPool()` reads `DATABASE_URL` once and caches the pool. TLS is resolved by `resolveSsl`: `sslmode=disable` means no TLS, `sslmode=require|verify-ca|verify-full` means TLS, a `localhost`/`127.0.0.1`/`[::1]` host means no TLS (local servers usually reject SSL negotiation), and every other host gets TLS with `rejectUnauthorized: false` because managed providers use certificates Node does not trust by default. Row mapping is a pure function per shape (`mapEquipmentRow`, `mapAdminEquipmentRow`) that converts `numeric` strings with `Number()` and throws when a type-specific column is null.
+- **Alternatives:** Always enabling TLS (breaks a local Postgres); only enabling it when the URL says `sslmode=require` (silently unencrypted against a managed host whose URL omits it); `rejectUnauthorized: true` with a bundled CA (extra configuration for every environment); mapping nulls to `0`/`1` (masks corrupt rows).
+- **Consequences:** Managed databases work without editing the connection string. `rejectUnauthorized: false` encrypts but does not verify the server certificate, which is acceptable for the MVP and must be revisited if stricter guarantees are needed. Row-mapping failures surface as `500 internal_error`.
+
+### 2026-12-01 — Migrations and seed runner: tracked SQL, validated idempotent seed
+
+- **Context:** The `equipment` table needs a reproducible migration and sample data without duplicates, and the seeded panels/inverters must not drift from the schema.
+- **Decision:** `npm run db:migrate` (`apps/api/src/migrate.ts`) creates `schema_migrations (name, applied_at)` if missing, applies each not-yet-recorded `.sql` file from `apps/api/migrations/` in filename order inside its own transaction, and records it. `npm run db:seed` (`src/seed.ts` with the pure `src/seed-data.ts`) parses `data/seed.json`, validates every field, and inserts rows with `ON CONFLICT (id) DO NOTHING` inside one transaction, so repeated runs are safe. Seed ids are stable slugs; the file uses `dimensionsMm: { width, height }` for panels and the loader converts it to `widthMm`/`heightMm`. The `installQuotes` array in the file is ignored until the quotes table exists. Both scripts are run by hand per environment, never on server start.
+- **Alternatives:** Running seed data on every boot (duplicates, slow cold starts); a reset-and-reload seed (destroys data); seeding from SQL literals (no validation, drifts from the API contract); applying all migrations in one transaction (one failure hides which file failed).
+- **Consequences:** A fresh environment needs two manual commands. Adding a migration means adding a numbered `.sql` file; never edit one that has been applied. The seed validates its own shape, so a typo fails the command instead of writing a bad row.
+
+### 2026-12-01 — Admin Mode: shared passcode, admin API namespace, no router
+
+- **Context:** Admin Mode was promoted to the MVP. It needs a way to protect catalog writes without building the user accounts, roles and sessions recorded earlier, and it must not change the public calculator catalog contract.
+- **Decision:** Use one shared passcode from `ADMIN_PASSCODE`, sent in the `X-Admin-Passcode` header and compared in constant time. The passcode is held in React state only, never in a cookie, `localStorage` or URL. Admin routes live under `/api/admin/equipment` (`GET`, `POST`, `PUT /:id`, `PATCH /:id` with `{ isActive }`) so the public active-only `GET /api/equipment` is untouched. Admin-created equipment gets `crypto.randomUUID()` ids; seeded rows keep stable slugs. The frontend selects `/catalog` with a `window.location.pathname` check instead of adding a router dependency. Request validation is hand-written and shared with the client; malformed JSON is answered with the same JSON error shape. There is no hard delete.
+- **Alternatives:** Implementing the decided users/sessions/role login now (more work, contradicts the auth exclusion in the requirements); passing the passcode in a cookie or query string (easier to leak); adding `includeArchived=true` to the public endpoint (risks weakening the public contract); adding React Router (a dependency for one extra page).
+- **Consequences:** The earlier 2026-11-30 entries about user accounts, roles and sessions are deferred until an admin-mode requirement needs them. Every admin request carries the passcode; rotating it requires a redeploy/environment change. The passcode is only as strong as its secrecy, which is acceptable for a single shared MVP workspace. Adding more pages later may justify a router. The `equipment` table and `data/seed.json` now exist; install quotes remain unseeded until their table is decided.
+
 ### 2026-12-01 — JSON response shape, error shape and read-only catalog API
 
 - **Context:** The README left the success/error JSON shape undecided, and the first product endpoint (`GET /api/equipment`) needed one. The requirements ask for a read-only catalog of panels and inverters for the calculator.
@@ -36,12 +78,16 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ### 2026-11-30 — Seeding from `data/seed.json` via an idempotent script
 
+> **Superseded in part** (2026-12-01): the clause about a first admin account created from environment variables no longer applies — the MVP has no accounts, Admin Mode uses the shared Admin Passcode (see *Admin Mode: shared passcode…* and *Migrations and seed runner…*). `data/seed.json` is no longer empty: it holds the sample equipment, and the quotes in it are still unseeded.
+
 - **Context:** `data/seed.json` holds the sample data, but it must not overwrite real data or create duplicates when loaded more than once.
 - **Decision:** Load `data/seed.json` with an explicit `npm run db:seed` script that is safe to run repeatedly (insert-or-skip on stable identifiers). Run it by hand once per environment, not on every server start. The first account (admin) is NOT taken from `seed.json`; its email and password come from environment variables.
 - **Alternatives:** Loading the file at every server start (duplicates, slow cold start, surprises in production); seeding only locally (the deployed app has no sample data).
 - **Consequences:** Deploying a fresh environment needs one extra manual command. Seed data and the schema must agree with the requirements and the glossary. `data/seed.json` is currently empty and must be filled before this script is useful.
 
 ### 2026-11-30 — User and role shape: one `role` per user (provisional)
+
+> **Deferred** (2026-12-01): no user table exists and none is planned for the MVP; Admin Mode is a shared passcode (see *Admin Mode: shared passcode…*). This entry returns only if the product needs real accounts.
 
 - **Context:** The planned admin mode needs to tell administrators from normal users. This shape is expensive to change once queries, tests and UI rely on it.
 - **Decision:** A user has exactly one role, stored as a column with the values `admin` or `user` (default `user`). Authorization checks compare that value on the server.
@@ -53,7 +99,7 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 - **Context:** Accounts must be identified in the API and the browser, and admin-only routes must be protected on the server.
 - **Decision:** Every user gets an opaque `id` string from `crypto.randomUUID()`. Login creates a server-side session identified by an httpOnly cookie; the frontend never stores credentials or tokens. Planned endpoints: `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`. Protected routes return `401` when not logged in and `403` when the role is insufficient.
 - **Alternatives:** JWT in `localStorage` (XSS-exposed, more frontend code); HTTP Basic auth (no logout, poor UX).
-- **Consequences:** Needs a `SESSION_SECRET` environment variable and a session store (in the database, so sessions survive restarts). Same-origin setup means no CORS or cookie-domain problems. UUIDs work identically in memory and in Postgres.
+- **Consequences:** Needs a `SESSION_SECRET` environment variable and a session store (in the database, so sessions survive restarts). Same-origin setup means no CORS or cookie-domain problems. UUIDs work identically in memory and in Postgres. **Deferred:** Admin Mode uses a shared passcode instead (see 2026-12-01); this entry returns only if the product needs real accounts.
 
 ### 2026-11-30 — Data access: one small module, no repository abstraction
 

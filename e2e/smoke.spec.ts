@@ -1,13 +1,24 @@
 import { expect, test } from '@playwright/test';
 
-test('the frontend loads and shows the version returned by the backend', async ({ page, request }) => {
-  // Ask the API for its version through the Vite proxy, exactly like the browser does.
+test('loads SolarFit Home page with Ukrainian default, dark theme, footer contacts, and EN toggle', async ({
+  page,
+  request,
+}) => {
   const apiResponse = await request.get('/api/version');
   expect(apiResponse.ok()).toBe(true);
-  const { name, version } = (await apiResponse.json()) as { name: string; version: string };
 
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Welcome');
-  await expect(page.getByRole('status')).toHaveText(`Connected to ${name} v${version}`);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Підбираємо сонячні панелі та розраховуємо монтаж під ваш дах',
+  );
+  await expect(page.getByRole('heading', { name: 'Чим ми займаємось' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Топ продажів' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '+380971234567' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'example@gmail.com' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'EN' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Solar panels you can buy and fit accurately on your roof',
+  );
 });

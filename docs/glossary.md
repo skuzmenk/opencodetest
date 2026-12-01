@@ -1,6 +1,6 @@
 # Glossary
 
-> **Status:** not written yet. Replace this guidance with the terms of your own application.
+> **Status:** draft.
 
 The words of your domain and what exactly they mean in **this** app. AI agents read this file before every task (it is loaded through `opencode.jsonc`). Free models are weak at telling similar words apart — a clear glossary stops them from mixing up your concepts in code, UI and tests.
 
@@ -15,11 +15,17 @@ The words of your domain and what exactly they mean in **this** app. AI agents r
 | Term | Meaning in this app | Not to be confused with | In code |
 | --- | --- | --- | --- |
 | Equipment | A catalog item representing either a solar panel or an inverter available for system sizing. | Hardware / BOM: the mounting rails, clamps, and hooks calculated per roof layout. | `equipment` table, `EquipmentItem` type |
+| Active Equipment | An Equipment row with `is_active = true`; it is listed in the calculator catalog and can be selected for new designs. | Archived Equipment: `is_active = false`, hidden from the calculator but kept in the catalog and on saved quotes. | `is_active = true`, `isActive` field in the API |
+| Archived Equipment | An Equipment row with `is_active = false`; it cannot be selected for new designs but is never deleted and stays intact on saved quotes. | Active Equipment: selectable in the calculator. | `is_active = false`, `isActive` field in the API |
+| Catalog | The full set of panels and inverters, including Archived Equipment, managed in Admin Mode. | Calculator catalog: only Active Equipment returned by the public catalog API for selection. | `equipment` table, `GET /api/equipment` (active only) |
 | Solar Panel | A photovoltaic module in the catalog defined by its wattage, price, and physical millimeter dimensions. | Array: the full grid of multiple panels fitted onto a roof plane. | `equipment` table (`type = 'panel'`), `SolarPanel` type |
 | Inverter | A catalog device defined by its AC kilowatt capacity and phase count that converts panel DC power for home use. | DC-to-AC Ratio: the calculated sizing metric comparing total panel output to the inverter's limit. | `equipment` table (`type = 'inverter'`), `Inverter` type |
 | Install Quote | A saved project record storing a customer name, roof dimensions, selected gear, and a frozen calculation snapshot. | Calculation Snapshot: the nested JSON output inside a quote rather than the full database row. | `install_quotes` table, `InstallQuote` type |
-| Homeowner / Installer (User) | Anyone using the public MVP workspace to configure a roof layout and save or delete installation quotes. | Solar Business Owner (Admin): the post-MVP role permitted to add, edit, or archive catalog equipment. | Public role (no auth table in MVP) |
-| Solar Business Owner (Admin) | A post-MVP privileged role gated by an admin passcode to manage active and archived catalog equipment. | Homeowner / Installer: a public user who can only read active equipment and manage quotes. | `admin` middleware role (Post-MVP) |
+| Homeowner / Installer (User) | Anyone using the public MVP workspace to configure a roof layout and save or delete installation quotes. | Solar Business Owner (Admin): the passcode-protected catalog manager. | Public role (no auth table in MVP) |
+| Solar Business Owner (Admin) | The MVP privileged role allowed to add, edit, archive and restore catalog equipment through the passcode-protected catalog page. | Homeowner / Installer: a public user who can only read Active Equipment and manage quotes. | `admin` middleware (passcode check) |
+| Admin Passcode | The single shared secret, read from an environment variable, that grants access to the catalog page and admin endpoints. | User password or session: the MVP has no accounts, sessions or roles per user. | `ADMIN_PASSCODE` environment variable, `admin` middleware |
+| Admin Mode | The passcode-protected part of the app at `/admin` for managing the Catalog: add, edit, archive and restore Equipment. | Calculator catalog: the public, read-only list of Active Equipment at `/catalog`. | `/admin` route, admin API endpoints |
+| Equipment Type | The fixed classification of an Equipment row as either `panel` (Solar Panel) or `inverter` (Inverter); it cannot change after creation. | Equipment: the whole record, not just its type. | `equipment.type`, `type` in the API |
 | Roof Dimensions | The raw outer width and height in meters of the available rectangular roof plane entered by the user. | Usable Area: the smaller inner rectangle left after subtracting safety setbacks from all roof edges. | `roof_width_m`, `roof_height_m` columns |
 | Setback | The mandatory 0.3-meter safety margin subtracted from every roof edge where panels cannot be placed. | Clamp Gap: the 20-millimeter spacing left between adjacent panels for mounting clamps. | `SETBACK_M` constant |
 | Clamp Gap | The 20-millimeter physical spacing reserved between neighboring panels to fit mid-clamps. | Setback: the 0.3-meter perimeter buffer around the outer edges of the roof. | `CLAMP_GAP_M` constant |

@@ -71,6 +71,8 @@ This starts both apps together (output is prefixed with `[api]` and `[web]`):
 
 Both reload automatically when you save a file. Stop them with `Ctrl+C`.
 
+Set `ADMIN_PASSCODE` in the environment (or your local `.env`-loading shell) to use the `/catalog` Admin Mode page; without it every admin request answers `401`. The public catalog and calculator are unaffected.
+
 Run only one app: `npm run dev -w apps/api` or `npm run dev -w apps/web`.
 
 ## Run the production build
@@ -107,6 +109,8 @@ Run from the repository root.
 | `npm run test` | Run Vitest unit tests in both apps |
 | `npm run test:e2e` | Run Playwright end-to-end tests |
 | `npm run test:e2e:install` | Download the Chromium browser for Playwright (once) |
+| `npm run db:migrate` | Apply pending SQL migrations to `DATABASE_URL` |
+| `npm run db:seed` | Load `data/seed.json` equipment (safe to run repeatedly) |
 | `npm run verify` | lint + typecheck + test + build |
 
 Per app: add `-w apps/web` or `-w apps/api`, for example `npm run test -w apps/api`.

@@ -14,12 +14,13 @@ This folder records **how** the application is built and **why**. Keep it short 
 
 ## Parts of the system
 
-The starter contains infrastructure only, with no product features.
+The equipment catalog (`GET /api/equipment` for Active Equipment and `/api/admin/equipment` for Admin Mode) plus the frontend Home page (`/`), public user catalog (`/catalog`), Roof & Installation Calculator (`/calculator`), bilingual `UA`/`EN` dark-gray shell with `SolarFit` header/footer, and passcode-protected Admin Mode (`/admin`) are implemented. Install quotes persistence (`POST/GET/DELETE /api/quotes`) is not built yet.
 
 | Part | Location | Technology |
 | --- | --- | --- |
 | Frontend | `apps/web` | React 19, TypeScript, Vite, Tailwind CSS 4 |
 | Backend | `apps/api` | Node.js, Express 5, TypeScript |
+| Database | Neon Postgres | `pg` driver, numbered SQL migrations (see `data-model.md`) |
 | Unit tests | `apps/*/src/**/*.test.ts(x)` | Vitest, React Testing Library, Supertest |
 | End-to-end tests | `e2e/` | Playwright |
 | Workspace | root `package.json` | npm workspaces |
@@ -45,15 +46,15 @@ These rules apply to every part of the application, not just one app.
 
 ### Errors
 
-- A failed request answers with JSON and the correct HTTP status code: `400` for invalid input, `404` for a missing resource, `401` when a protected route is called without a valid session, `403` when the role is insufficient.
+- A failed request answers with JSON and the correct HTTP status code: `400` for invalid input, `401` when a protected route is called without a valid Admin Passcode, `404` for a missing resource, `500` for an internal failure.
 - Never send stack traces or internal error text to the client.
-- The exact JSON body shape for errors (and for successful responses) is **not decided yet**. Decide it before the first product endpoint is added and record it in `decisions.md`; then every endpoint uses it.
+- The body shape is `{ "error": { "code": "…", "message": "…" } }` with stable `snake_case` codes (`validation_error`, `unauthorized`, `not_found`, `internal_error`). Validation errors add `fields: [{ field, message }]`. Successful responses wrap the resource, for example `{ "equipment": [...] }`. See `backend.md` and `decisions.md`.
 
 ### Validation
 
-- The backend validates request input (body, params, query) before using it and answers `400` when it is invalid.
+- The backend validates request input (body, params, query) before using it and answers `400` with per-field details when it is invalid.
 - The frontend shows the validation problem next to the field and never relies on browser defaults alone.
-- Whether validation is hand-written or uses a library is **not decided yet**. Record the choice in `decisions.md` before the first validated form or endpoint.
+- Validation is hand-written in `apps/api/src/equipment-validation.ts` and mirrored in the forms, with no validation library. Keep the two in step when a rule changes.
 
 ### Configuration and environment
 
@@ -65,8 +66,9 @@ These rules apply to every part of the application, not just one app.
   | `PORT` | backend | Port to listen on in production; the hosting platform sets it. |
   | `API_PORT` | backend | Port used when `PORT` is not set (development, Playwright). |
   | `WEB_PORT` | frontend | Vite dev server port. |
-  | `DATABASE_URL` | backend | Postgres connection string (decided storage, not used in code yet). |
-  | `SESSION_SECRET` | backend | Signs the session cookie (decided authentication, not used in code yet). |
+  | `DATABASE_URL` | backend | Postgres connection string, read by `apps/api/src/db.ts` and by `db:migrate` / `db:seed`. |
+  | `ADMIN_PASSCODE` | backend | The shared Admin Passcode sent in `X-Admin-Passcode`. Unset means every admin request answers `401`. |
+  | `SESSION_SECRET` | — | Deferred with the user accounts it belongs to; not used by the code. |
 
 - Development, tests and production use the same code paths; only the variables differ.
 
@@ -78,13 +80,9 @@ All data is stored in Postgres (see `data-model.md` and `decisions.md`) and reac
 
 Choose the simplest option that works, decide it with the architect, and record it in `decisions.md`.
 
-- **API design** — resources, URLs, request/response shapes, error format.
-- **Backend structure** — when and how to split `server.ts` (routers, modules, validation).
-- **Frontend structure** — pages, component folders, routing (whether you need a router at all).
-- **State management** — React state and props first; add more only if needed.
-- **Validation** — hand-written checks or a validation library.
-- **Authentication** — only if your requirements really need it; the session mechanism is already decided in `decisions.md`.
-- **Deployment** — the host is decided (Render), but nothing has been deployed yet.
+- **Install quotes** — the `install_quotes` table shape and the format of the stored calculation snapshot.
+- **Calculator rules** — how panels are fitted (setbacks, clamp gaps, rows and columns), how the hardware BOM and its prices are derived, and where those constants live.
+- **Deployment** — the host is decided (Render), but nothing has been deployed yet; the database host in `.env.example` still needs to be reconciled with the Neon decision.
 
 ## How to record a decision
 
