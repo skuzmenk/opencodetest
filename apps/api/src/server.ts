@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
+import { listActiveEquipment } from './db.ts';
 
 interface PackageInfo {
   name: string;
@@ -22,6 +23,20 @@ app.use(express.json());
 
 app.get('/api/version', (_request, response) => {
   response.json({ name: packageInfo.name, version: packageInfo.version });
+});
+
+// Read-only panel and inverter catalog for the calculator (active items only).
+app.get('/api/equipment', async (_request, response) => {
+  try {
+    const equipment = await listActiveEquipment();
+    response.json({ equipment });
+  } catch (error) {
+    // Log for the operator, but never send internal details to the client.
+    console.error('GET /api/equipment failed:', error);
+    response
+      .status(500)
+      .json({ error: { code: 'internal_error', message: 'Could not load equipment' } });
+  }
 });
 
 // Production: serve the built frontend (apps/web/dist) from Express, so the whole

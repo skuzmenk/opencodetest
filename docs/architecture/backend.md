@@ -21,6 +21,9 @@ The backend lives in `apps/api`: Node.js with Express 5 and TypeScript, run dire
 | Method | Path | Description | Response |
 | --- | --- | --- | --- |
 | GET | `/api/version` | API name and version | `200 { name, version }` |
+| GET | `/api/equipment` | Active panel and inverter catalog for the calculator | `200 { equipment: [...] }`, `500 { error: { code, message } }` |
+
+`GET /api/equipment` returns panels as `{ id, type: 'panel', brand, model, price, wattage, widthMm, heightMm }` and inverters as `{ id, type: 'inverter', brand, model, price, maxAcKw, phases }`, ordered by `type`, `brand`, `model`. It reads the `equipment` table (active rows only); the migration and seed scripts are the next step and are not implemented yet.
 
 Planned but not implemented (see `decisions.md`): `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
 

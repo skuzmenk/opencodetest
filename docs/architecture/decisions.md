@@ -13,6 +13,13 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-01 — JSON response shape, error shape and read-only catalog API
+
+- **Context:** The README left the success/error JSON shape undecided, and the first product endpoint (`GET /api/equipment`) needed one. The requirements ask for a read-only catalog of panels and inverters for the calculator.
+- **Decision:** Successful responses return the named resource, for example `{ "equipment": [...] }`. Errors always return `{ "error": { "code": "internal_error", "message": "Could not load equipment" } }` with the matching HTTP status; codes are stable snake_case strings and messages are safe for users (no stack traces or internal details). The catalog endpoint returns active equipment only, ordered by `type`, `brand`, `model`, and is the only catalog endpoint for the MVP (no write routes).
+- **Alternatives:** Bare arrays or bare error strings (harder to extend and to distinguish from success); leaking driver errors (violates the error rules); adding query filters for type (the frontend can split one small list).
+- **Consequences:** Every later endpoint must reuse this shape. Hiding inactive items before the admin mode exists means the seed's archived panel is stored but never selectable. The endpoint depends on the `equipment` table from the seeding work; until that migration exists, the route returns `500` at runtime (tests mock the data module).
+
 ### 2026-11-30 — Data storage: Neon Postgres from the start
 
 - **Context:** The planned admin-mode feature implies user accounts that must survive restarts and be usable on the deployed app. With in-memory or file storage on free hosting, accounts disappear on every restart/redeploy/sleep.
