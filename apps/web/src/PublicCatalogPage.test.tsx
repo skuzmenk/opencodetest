@@ -44,6 +44,7 @@ describe('PublicCatalogPage', () => {
 
     expect(await screen.findByText('Jinko Solar Tiger Neo 440W')).toBeInTheDocument();
     expect(screen.getByText('Huawei SUN2000-5KTL')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Потрібна консультація?' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Сонячні панелі' }));
     expect(screen.getByText('Jinko Solar Tiger Neo 440W')).toBeInTheDocument();
@@ -55,6 +56,23 @@ describe('PublicCatalogPage', () => {
     });
     expect(screen.getByText('Huawei SUN2000-5KTL')).toBeInTheDocument();
     expect(screen.queryByText('Jinko Solar Tiger Neo 440W')).not.toBeInTheDocument();
+  });
+
+  it('expands a product card with brief characteristics on click', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ equipment: items })));
+
+    render(<PublicCatalogPage locale="uk" />);
+
+    expect(await screen.findByText('Jinko Solar Tiger Neo 440W')).toBeInTheDocument();
+    expect(screen.queryByText('Площа модуля')).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Характеристики: Jinko Solar Tiger Neo 440W/ }),
+    );
+
+    expect(screen.getByText('Площа модуля')).toBeInTheDocument();
+    expect(screen.getByText('2.00 m²')).toBeInTheDocument();
+    expect(screen.getByText('$0.34 / W')).toBeInTheDocument();
   });
 
   it('shows error and empty states', async () => {

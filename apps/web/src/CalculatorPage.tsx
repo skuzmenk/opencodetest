@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { InverterEquipment, PanelEquipment } from './api.ts';
+import ContactForm from './ContactForm.tsx';
 import {
   CLAMP_GAP_M,
   SETBACK_M,
@@ -212,10 +213,10 @@ export default function CalculatorPage({ locale }: CalculatorPageProps) {
           <p className="text-xs font-semibold tracking-wider text-amber-400 uppercase">
             {m.calcEyebrow}
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
             {m.calcTitle}
           </h1>
-          <p className="mt-3 text-base text-zinc-400">{m.calcSubtitle}</p>
+          <p className="mt-3 text-sm text-zinc-400 sm:text-base">{m.calcSubtitle}</p>
         </div>
 
         <a
@@ -264,7 +265,7 @@ export default function CalculatorPage({ locale }: CalculatorPageProps) {
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
           <section
             aria-labelledby="calc-form-heading"
-            className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 lg:col-span-5"
+            className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6 lg:col-span-5"
           >
             <h2 id="calc-form-heading" className="text-lg font-bold text-zinc-100">
               {m.calcFormHeading}
@@ -420,7 +421,7 @@ export default function CalculatorPage({ locale }: CalculatorPageProps) {
           <div className="space-y-6 lg:col-span-7">
             <section
               aria-labelledby="visualizer-heading"
-              className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6"
+              className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="visualizer-heading" className="text-lg font-bold text-zinc-100">
@@ -479,7 +480,7 @@ export default function CalculatorPage({ locale }: CalculatorPageProps) {
 
             <section
               aria-labelledby="bom-heading"
-              className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6"
+              className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6"
             >
               <h2 id="bom-heading" className="text-lg font-bold text-zinc-100">
                 {m.bomHeading}
@@ -561,6 +562,8 @@ export default function CalculatorPage({ locale }: CalculatorPageProps) {
           </div>
         </div>
       )}
+
+      <ContactForm locale={locale} topic={m.contactTopicCalculator} />
     </main>
   );
 }

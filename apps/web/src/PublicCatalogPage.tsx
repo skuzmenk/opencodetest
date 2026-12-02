@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import ContactForm from './ContactForm.tsx';
+import EquipmentCard from './EquipmentCard.tsx';
 import { getMessages, type Locale } from './i18n.ts';
 import { useEquipmentCatalog } from './useEquipmentCatalog.ts';
 
@@ -6,10 +8,6 @@ type TypeFilter = 'all' | 'panel' | 'inverter';
 
 interface PublicCatalogPageProps {
   locale: Locale;
-}
-
-function formatPrice(price: number): string {
-  return `$${price.toFixed(2)}`;
 }
 
 export default function PublicCatalogPage({ locale }: PublicCatalogPageProps) {
@@ -34,10 +32,10 @@ export default function PublicCatalogPage({ locale }: PublicCatalogPageProps) {
         <p className="text-xs font-semibold tracking-wider text-amber-400 uppercase">
           {m.catalogEyebrow}
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
           {m.catalogTitle}
         </h1>
-        <p className="mt-3 text-base text-zinc-400">{m.catalogSubtitle}</p>
+        <p className="mt-3 text-sm text-zinc-400 sm:text-base">{m.catalogSubtitle}</p>
       </div>
 
       {loadState.state === 'loading' && (
@@ -127,85 +125,16 @@ export default function PublicCatalogPage({ locale }: PublicCatalogPageProps) {
               {m.catalogNoMatches}
             </p>
           ) : (
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {filtered.map((item) => (
-                <article
-                  key={item.id}
-                  className="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900 p-5 transition hover:border-amber-500/60"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          item.type === 'panel'
-                            ? 'bg-amber-500/15 text-amber-400'
-                            : 'bg-sky-500/15 text-sky-400'
-                        }`}
-                      >
-                        {item.type === 'panel' ? m.adminTypePanel : m.adminTypeInverter}
-                      </span>
-                      <span className="inline-flex rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
-                        {item.type === 'panel' ? m.badgeBuyAndInstall : m.badgeInverterCompatible}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-3 text-lg font-bold text-zinc-100">
-                      {item.brand} {item.model}
-                    </h2>
-
-                    <dl className="mt-4 space-y-2 border-t border-zinc-800 pt-3 text-sm">
-                      {item.type === 'panel' ? (
-                        <>
-                          <div className="flex justify-between">
-                            <dt className="text-zinc-400">{m.specWattage}</dt>
-                            <dd className="font-semibold text-zinc-100">{item.wattage} W</dd>
-                          </div>
-                          <div className="flex justify-between">
-                            <dt className="text-zinc-400">{m.specDimensions}</dt>
-                            <dd className="font-medium text-zinc-300">
-                              {item.widthMm} × {item.heightMm} mm
-                            </dd>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <div className="flex justify-between">
-                            <dt className="text-zinc-400">{m.specMaxAcKw}</dt>
-                            <dd className="font-semibold text-zinc-100">{item.maxAcKw} kW</dd>
-                          </div>
-                          <div className="flex justify-between">
-                            <dt className="text-zinc-400">{m.specPhases}</dt>
-                            <dd className="font-medium text-zinc-300">
-                              {item.phases} {m.specPhaseUnit}
-                            </dd>
-                          </div>
-                        </>
-                      )}
-                      <div className="flex justify-between border-t border-zinc-800 pt-2">
-                        <dt className="text-zinc-400">{m.specPrice}</dt>
-                        <dd className="text-base font-bold text-amber-400">
-                          {formatPrice(item.price)}
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
-
-                  <a
-                    href={
-                      item.type === 'panel'
-                        ? `/calculator?panel=${encodeURIComponent(item.id)}`
-                        : `/calculator?inverter=${encodeURIComponent(item.id)}`
-                    }
-                    className="mt-5 inline-flex items-center justify-center rounded-xl bg-zinc-800 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition hover:bg-amber-500 hover:text-zinc-950"
-                  >
-                    {item.type === 'panel' ? m.usePanelInCalc : m.useInverterInCalc}
-                  </a>
-                </article>
+                <EquipmentCard key={item.id} item={item} locale={locale} variant="catalog" />
               ))}
             </div>
           )}
         </>
       )}
+
+      <ContactForm locale={locale} topic={m.contactTopicCatalog} />
     </main>
   );
 }

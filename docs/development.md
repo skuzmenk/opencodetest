@@ -71,7 +71,9 @@ This starts both apps together (output is prefixed with `[api]` and `[web]`):
 
 Both reload automatically when you save a file. Stop them with `Ctrl+C`.
 
-Set `ADMIN_PASSCODE` in the environment (or your local `.env`-loading shell) to use the `/catalog` Admin Mode page; without it every admin request answers `401`. The public catalog and calculator are unaffected.
+Set `ADMIN_PASSCODE` in the environment (or your local `.env`-loading shell) to use the `/admin` Admin Mode page; without it every admin request answers `401`. The public catalog and calculator are unaffected.
+
+The consultation form sends email through SMTP. Set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` and `CONTACT_TO_EMAIL` in `.env` (plus `SMTP_PORT` or `CONTACT_FROM_EMAIL` if needed). Without them `POST /api/contact` answers `503` and the form shows an error, while the rest of the app works normally. For Gmail, use an app password rather than the mailbox password.
 
 Run only one app: `npm run dev -w apps/api` or `npm run dev -w apps/web`.
 

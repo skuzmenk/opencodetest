@@ -22,6 +22,8 @@ import {
   parseUpdateEquipment,
   type FieldError,
 } from './equipment-validation.ts';
+import { parseContactMessage } from './contact-validation.ts';
+import { EmailNotConfiguredError, sendContactMessage } from './email.ts';
 
 interface PackageInfo {
   name: string;
@@ -67,6 +69,31 @@ app.get('/api/equipment', async (_request, response) => {
     // Log for the operator, but never send internal details to the client.
     console.error('GET /api/equipment failed:', error);
     sendInternalError(response, 'Could not load equipment');
+  }
+});
+
+// Public consultation form: validates the fields and sends them to the business inbox.
+app.post('/api/contact', async (request, response) => {
+  const parsed = parseContactMessage(request.body);
+  if (!parsed.ok) {
+    sendValidationError(response, parsed.errors);
+    return;
+  }
+
+  try {
+    await sendContactMessage(parsed.value);
+    response.json({ contactMessage: { sent: true } });
+  } catch (error) {
+    if (error instanceof EmailNotConfiguredError) {
+      console.error('POST /api/contact: email is not configured:', error.message);
+      response.status(503).json({
+        error: { code: 'email_not_configured', message: 'Email sending is not configured' },
+      });
+      return;
+    }
+
+    console.error('POST /api/contact failed:', error);
+    sendInternalError(response, 'Could not send the message');
   }
 });
 

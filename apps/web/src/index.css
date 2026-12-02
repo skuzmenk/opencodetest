@@ -1,1 +1,26 @@
 @import 'tailwindcss';
+
+@layer base {
+  html {
+    min-width: 320px;
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: #09090b;
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+    max-width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #09090b;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}

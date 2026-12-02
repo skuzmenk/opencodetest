@@ -14,8 +14,9 @@ test('loads SolarFit Home page with Ukrainian default, dark theme, footer contac
   );
   await expect(page.getByRole('heading', { name: 'Чим ми займаємось' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Топ продажів' })).toBeVisible();
-  await expect(page.getByRole('link', { name: '+380971234567' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'example@gmail.com' })).toBeVisible();
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: '+380971234567', exact: true })).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'example@gmail.com' })).toBeVisible();
 
   await page.getByRole('button', { name: 'EN' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(

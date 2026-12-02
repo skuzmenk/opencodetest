@@ -8,6 +8,8 @@ The backend lives in `apps/api`: Node.js with Express 5 and TypeScript, run dire
 - `src/db.ts` is the only module that contains SQL: the connection pool, the row mappers and plain functions (`listActiveEquipment`, `listAllEquipment`, `createEquipment`, `updateEquipment`, `setEquipmentActive`, `equipmentTypeById`, `insertEquipmentIfMissing`).
 - `src/admin-auth.ts` exports `requireAdminPasscode`, the middleware that guards every `/api/admin` route.
 - `src/equipment-validation.ts` holds the hand-written request validation as pure functions that take an untrusted body and return `{ ok: true, value }` or `{ ok: false, errors }`.
+- `src/contact-validation.ts` validates the consultation form (`name`, `email`, `phone`, `message`, optional `topic`) with the same result shape.
+- `src/email.ts` reads the SMTP settings, builds the consultation email and sends it with `nodemailer`; a missing configuration throws `EmailNotConfiguredError`.
 - `src/migrate.ts` applies the numbered `.sql` files in `migrations/` and records them in `schema_migrations`; `src/seed.ts` with `src/seed-data.ts` loads `data/seed.json`.
 - In development Node.js runs the TypeScript files directly (`node --watch`); `npm run build` compiles them to `dist/`.
 - In production (`npm start` runs `dist/server.js`) Express also serves the built frontend from `apps/web/dist` (`serveFrontend`). Every non-`/api` GET request gets `index.html`.
@@ -27,6 +29,7 @@ The backend lives in `apps/api`: Node.js with Express 5 and TypeScript, run dire
 | --- | --- | --- | --- | --- |
 | GET | `/api/version` | — | `200 { name, version }` | — |
 | GET | `/api/equipment` | — | `200 { equipment: [...] }` (Active Equipment only) | `500` |
+| POST | `/api/contact` | `{ name, email, phone, message, topic? }` | `200 { contactMessage: { sent: true } }` | `400`, `500`, `503` |
 | GET | `/api/admin/equipment` | — | `200 { equipment: [...] }` (active and archived) | `401`, `500` |
 | POST | `/api/admin/equipment` | panel or inverter fields (below) | `201 { equipment }` | `400`, `401`, `500` |
 | PUT | `/api/admin/equipment/:id` | same fields, `type` may only repeat the stored type | `200 { equipment }` | `400`, `401`, `404`, `500` |
@@ -38,7 +41,9 @@ The backend lives in `apps/api`: Node.js with Express 5 and TypeScript, run dire
 
 **Admin authentication.** Every `/api/admin` route requires the shared passcode from `ADMIN_PASSCODE`, sent in the `X-Admin-Passcode` header and compared in constant time. A missing or wrong passcode, or an unset `ADMIN_PASSCODE` (which also logs a configuration error), answers `401 { error: { code: 'unauthorized', message } }` and changes nothing. There are no user accounts or sessions.
 
-**Error shape.** `{ "error": { "code": "…", "message": "…" } }`, with stable `snake_case` codes: `validation_error` (`400`), `unauthorized` (`401`), `not_found` (`404`), `internal_error` (`500`). Messages are safe for users; internal details are logged, never sent. Validation errors add `fields`, a list of `{ field, message }` naming each invalid input; `message` repeats the first one.
+**Consultation messages.** `POST /api/contact` requires non-empty `name` (max 120), `email` (valid address, max 254), `phone` (7–15 digits, only `+ ( ) . -` and spaces, max 40) and `message` (max 4000); `topic` is optional (max 200) and records which page sent the request. The message is emailed through SMTP to `CONTACT_TO_EMAIL` with `replyTo` set to the visitor's email; it is not stored. A missing SMTP configuration answers `503 { error: { code: 'email_not_configured', message } }` and logs the missing variable names. Provider failures answer `500 internal_error` without exposing SMTP details.
+
+**Error shape.** `{ "error": { "code": "…", "message": "…" } }`, with stable `snake_case` codes: `validation_error` (`400`), `unauthorized` (`401`), `not_found` (`404`), `internal_error` (`500`), `email_not_configured` (`503`). Messages are safe for users; internal details are logged, never sent. Validation errors add `fields`, a list of `{ field, message }` naming each invalid input; `message` repeats the first one.
 
 **Planned but not implemented** (see `decisions.md`): `POST /api/quotes`, `GET /api/quotes`, `DELETE /api/quotes/:id`.
 
@@ -52,16 +57,18 @@ The backend lives in `apps/api`: Node.js with Express 5 and TypeScript, run dire
 - Import relative files with the `.ts` extension (for example `import { app } from './server.ts'`). Use only erasable TypeScript syntax: no `enum`, no `namespace`, no constructor parameter properties.
 - Keep `export const app`, `serveFrontend` and the `import.meta.main` check in `apps/api/src/server.ts`, so tests import the app without opening a port and production can serve the frontend.
 - Do not add a database, ORM, authentication or other dependency unless the requirements need it and a decision in `decisions.md` explains why.
-- Secrets and connection strings come from environment variables (`DATABASE_URL`, `ADMIN_PASSCODE`, see `README.md`).
+- Secrets and connection strings come from environment variables (`DATABASE_URL`, `ADMIN_PASSCODE`, `SMTP_*`, `CONTACT_TO_EMAIL`, see `README.md`).
 
 ### Known gaps
 
 - A request to an unknown `/api/...` path falls through to Express's default `404` response, which is HTML, not the JSON error shape.
 - Values inside the database column limits but outside the validation rules (for example a `price` with more than 8 integer digits, or `maxAcKw` above `999.99`) reach Postgres and answer `500 internal_error` instead of `400 validation_error`.
+- `POST /api/contact` is public and has no rate limiting or CAPTCHA, so a determined client could use it to send many messages.
 
 ## Tests
 
 - Vitest and Supertest, next to the code (`*.test.ts`).
 - Every endpoint: success path, invalid input, unauthorized and not-found cases.
 - Route tests mock `src/db.ts`, so they run without a database; SQL and the schema are only exercised by the migration/seed scripts and the Playwright flow against a real database.
+- `POST /api/contact` tests mock `src/email.ts`, so no SMTP server is needed; `src/email.test.ts` covers configuration parsing and email content without sending.
 - `e2e/catalog.spec.ts` needs `DATABASE_URL`, `ADMIN_PASSCODE` and a migrated, seeded database, and skips itself otherwise.
