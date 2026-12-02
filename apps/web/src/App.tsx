@@ -108,18 +108,6 @@ function Header({
             </button>
           </div>
 
-          <a
-            href="/admin"
-            aria-current={isAdmin ? 'page' : undefined}
-            className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 sm:text-sm ${
-              isAdmin
-                ? 'border-amber-500 bg-amber-500 text-zinc-950'
-                : 'border-zinc-700 bg-zinc-800 text-zinc-100 hover:border-zinc-600 hover:bg-zinc-700'
-            }`}
-          >
-            {m.navAdmin}
-          </a>
-
           <button
             type="button"
             aria-expanded={menuOpen}
@@ -172,11 +160,6 @@ function Footer({ locale }: { locale: Locale }) {
             <li>
               <a href="/calculator" className="text-zinc-400 transition hover:text-zinc-100">
                 {m.navCalculator}
-              </a>
-            </li>
-            <li>
-              <a href="/admin" className="text-zinc-400 transition hover:text-zinc-100">
-                {m.navAdmin}
               </a>
             </li>
           </ul>

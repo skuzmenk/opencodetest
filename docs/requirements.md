@@ -39,7 +39,7 @@ Hardware BOM & Cost Summary: Automated calculation of required aluminum rails (i
 
 Quote Persistence: Basic CRUD flow to save a calculation snapshot to Supabase (POST /api/quotes), list saved quotes (GET /api/quotes), and delete outdated quotes (DELETE /api/quotes/:id).
 
-Admin Mode (Equipment Catalog Manager): A passcode-protected admin page (`/admin`, linked from a dedicated Admin button in the header) where the Solar Business Owner can add, edit, archive and restore panels and inverters. Public users view the Home page at `/`, browse Active Equipment at `/catalog`, and size roof layouts at `/calculator`. Archived items and their values stay intact on saved quotes. There is no hard delete.
+Admin Mode (Equipment Catalog Manager): A passcode-protected admin page (`/admin`, reached by its direct URL; it has no public link in the header or footer) where the Solar Business Owner can add, edit, archive and restore panels and inverters. Public users view the Home page at `/`, browse Active Equipment at `/catalog`, and size roof layouts at `/calculator`. Archived items and their values stay intact on saved quotes. There is no hard delete.
 
 4. Out of Scope (Explicitly Excluded from MVP)
 User Authentication & Accounts: No login, sign-up, password reset, or multi-tenant user profiles (all saved quotes live in a shared public workspace).

@@ -13,6 +13,13 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-02 — Remove the public Admin Mode link
+
+- **Context:** The header showed an `Admin Mode` button and the footer a matching link on every public page. Visitors do not need it, and it drew attention away from the catalog and calculator. Admin Mode is already protected by the Admin Passcode, so hiding the entry point changes no security property.
+- **Decision:** Remove the Admin Mode button from the header and the admin link from the footer navigation. Keep the `/admin` route and every admin API endpoint unchanged; the Solar Business Owner opens `/admin` by its direct URL and can bookmark it. The header still treats `/admin` as its own page so `Home` is not highlighted there.
+- **Alternatives:** Keeping the button (the problem being fixed); leaving only the footer link (still public, just less visible); removing the admin page entirely (not requested and it is part of the MVP); protecting the route with a second secret URL (security by obscurity, no real benefit).
+- **Consequences:** The only way to reach Admin Mode is to know or bookmark `/admin`; losing the URL is recoverable from this documentation. The public header is shorter on mobile. Requirements, frontend docs and tests now state that no public admin link exists.
+
 ### 2026-12-02 — Company name from `VITE_COMPANY_NAME`
 
 - **Context:** The brand name was hard-coded in the header, footer, Home page subtitle, copyright line, browser tab title and the consultation email subject. Renaming the business meant editing many files and could easily leave one behind.
