@@ -14,7 +14,7 @@ This folder records **how** the application is built and **why**. Keep it short 
 
 ## Parts of the system
 
-The equipment catalog (`GET /api/equipment` for Active Equipment and `/api/admin/equipment` for Admin Mode), the consultation form (`POST /api/contact` over SMTP), plus the frontend Home page (`/`), public user catalog (`/catalog`), Roof & Installation Calculator (`/calculator`), bilingual `UA`/`EN` dark-gray shell with `SolarFit` header/footer, and passcode-protected Admin Mode (`/admin`) are implemented. Install quotes persistence (`POST/GET/DELETE /api/quotes`) is not built yet.
+The equipment catalog (`GET /api/equipment` for Active Equipment and `/api/admin/equipment` for Admin Mode), the consultation form (`POST /api/contact` over SMTP), plus the frontend Home page (`/`), public user catalog (`/catalog`), Roof & Installation Calculator (`/calculator`), bilingual `UA`/`EN` dark-gray shell with a configurable company header/footer, and passcode-protected Admin Mode (`/admin`, reached by direct URL) are implemented. Install quotes persistence (`POST/GET/DELETE /api/quotes`) is not built yet.
 
 | Part | Location | Technology |
 | --- | --- | --- |

@@ -6,7 +6,6 @@ export interface Messages {
   navHome: string;
   navCalculator: string;
   navCatalog: string;
-  navAdmin: string;
   navMenuToggle: string;
   langLabel: string;
   callPhoneLabel: (phone: string) => string;
@@ -201,7 +200,6 @@ const uk: Messages = {
   navHome: 'Головна',
   navCalculator: 'Калькулятор даху',
   navCatalog: 'Каталог панелей',
-  navAdmin: 'Адмінка',
   navMenuToggle: 'Меню навігації',
   langLabel: 'Мова інтерфейсу',
   callPhoneLabel: (phone) => `Зателефонувати ${phone}`,
@@ -408,7 +406,6 @@ const en: Messages = {
   navHome: 'Home',
   navCalculator: 'Calculator',
   navCatalog: 'Catalog',
-  navAdmin: 'Admin Mode',
   navMenuToggle: 'Toggle navigation',
   langLabel: 'Language',
   callPhoneLabel: (phone) => `Call ${phone}`,

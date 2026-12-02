@@ -65,9 +65,10 @@ describe('App', () => {
       'href',
       '/calculator',
     );
-    expect(within(header).getByRole('link', { name: 'Адмінка' })).toHaveAttribute('href', '/admin');
+    expect(within(header).queryByRole('link', { name: 'Адмінка' })).not.toBeInTheDocument();
 
     const footer = screen.getByRole('contentinfo');
+    expect(within(footer).queryByRole('link', { name: 'Адмінка' })).not.toBeInTheDocument();
     expect(within(footer).getByRole('link', { name: PHONE_NUMBER })).toHaveAttribute(
       'href',
       PHONE_HREF,
@@ -93,10 +94,7 @@ describe('App', () => {
       'href',
       '/calculator',
     );
-    expect(within(header).getByRole('link', { name: 'Admin Mode' })).toHaveAttribute(
-      'href',
-      '/admin',
-    );
+    expect(within(header).queryByRole('link', { name: 'Admin Mode' })).not.toBeInTheDocument();
   });
 
   it('shows the roof calculator at /calculator', async () => {
