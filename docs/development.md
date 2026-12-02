@@ -75,6 +75,8 @@ Set `ADMIN_PASSCODE` in the environment (or your local `.env`-loading shell) to 
 
 The consultation form sends email through SMTP. Set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` and `CONTACT_TO_EMAIL` in `.env` (plus `SMTP_PORT` or `CONTACT_FROM_EMAIL` if needed). Without them `POST /api/contact` answers `503` and the form shows an error, while the rest of the app works normally. For Gmail, use an app password rather than the mailbox password.
 
+The public phone number and email address shown on the site come from `VITE_CONTACT_PHONE` and `VITE_CONTACT_EMAIL` in the same root `.env` (Vite reads it because `apps/web/vite.config.ts` sets `envDir` to the repository root). They are baked into the frontend at build time, so restart the dev servers after changing them and rebuild before deploying. Unset values fall back to `+380971234567` and `example@gmail.com`.
+
 Run only one app: `npm run dev -w apps/api` or `npm run dev -w apps/web`.
 
 ## Run the production build

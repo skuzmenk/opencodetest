@@ -1,7 +1,9 @@
 import { useId, useState, type FormEvent } from 'react';
 import { ApiError, sendContactMessage } from './api.ts';
-import { CONTACT_EMAIL, CONTACT_MAILTO } from './contact.ts';
+import { CONTACT_EMAIL, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
+import { MailIcon, PhoneIcon } from './icons.tsx';
 import { getMessages, type Locale } from './i18n.ts';
+import { useCopyToClipboard } from './useCopyToClipboard.ts';
 
 interface ContactFormProps {
   locale: Locale;
@@ -35,6 +37,7 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sendState, setSendState] = useState<SendState>('idle');
   const [sendError, setSendError] = useState<string>();
+  const { status: copyStatus, copy: copyEmail } = useCopyToClipboard();
 
   const nameId = `${baseId}-name`;
   const emailId = `${baseId}-email`;
@@ -99,7 +102,7 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
 
       setSendError(
         error instanceof ApiError && error.code === 'email_not_configured'
-          ? m.contactSendErrorConfig
+          ? m.contactSendErrorConfig(CONTACT_EMAIL)
           : m.contactSendError,
       );
     }
@@ -114,13 +117,44 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
     <section
       id="consultation"
       aria-labelledby={headingId}
-      className="mt-12 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:p-8"
+      className="mt-12 scroll-mt-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:p-8"
     >
       <div className="max-w-2xl">
         <h2 id={headingId} className="text-xl font-bold text-zinc-100 sm:text-2xl">
           {m.contactHeading}
         </h2>
         <p className="mt-2 text-sm text-zinc-400">{m.contactIntro}</p>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <span className="text-sm text-zinc-400">{m.contactDirectLabel}</span>
+        <a
+          href={PHONE_HREF}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-700"
+        >
+          <PhoneIcon className="h-4 w-4 text-amber-400" />
+          {PHONE_NUMBER}
+        </a>
+        <button
+          type="button"
+          onClick={() => void copyEmail(CONTACT_EMAIL)}
+          aria-label={m.copyEmailLabel(CONTACT_EMAIL)}
+          title={m.copyEmailLabel(CONTACT_EMAIL)}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+        >
+          <MailIcon className="h-4 w-4 text-amber-400" />
+          <span className="break-all">{CONTACT_EMAIL}</span>
+        </button>
+        {copyStatus !== 'idle' && (
+          <span
+            role="status"
+            className={`text-xs ${
+              copyStatus === 'copied' ? 'text-emerald-400' : 'text-red-400'
+            }`}
+          >
+            {copyStatus === 'copied' ? m.emailCopied : m.emailCopyFailed}
+          </span>
+        )}
       </div>
 
       {sendState === 'sent' ? (
@@ -262,13 +296,6 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
           </div>
         </form>
       )}
-
-      <p className="mt-4 text-xs text-zinc-500">
-        {m.contactDirectLabel}{' '}
-        <a href={CONTACT_MAILTO} className="font-medium text-amber-400 hover:text-amber-300">
-          {CONTACT_EMAIL}
-        </a>
-      </p>
     </section>
   );
 }

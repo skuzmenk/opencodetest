@@ -44,12 +44,23 @@ test('product cards expand details, offer a call button, and adapt to mobile', a
   await expect(page.getByText('Площа модуля')).toBeVisible();
   await expect(page.getByText('$0.34 / W')).toBeVisible();
 
-  await expect(
-    page.getByRole('link', { name: 'Зателефонувати +380971234567' }),
-  ).toHaveAttribute('href', 'tel:+380971234567');
+  const floatingCall = page.locator('a[aria-label^="Зателефонувати "]');
+  await expect(floatingCall).toHaveCount(1);
+  await expect(floatingCall).toHaveAttribute('href', /^tel:\+?\d/);
 
   await expect(page.getByRole('heading', { name: 'Потрібна консультація?' })).toBeVisible();
   const consultation = page.locator('#consultation');
+  await expect(consultation.locator('a[href^="tel:"]')).toHaveAttribute(
+    'href',
+    /^tel:\+?\d/,
+  );
+  await expect(
+    consultation.getByRole('button', { name: /^Скопіювати адресу / }),
+  ).toBeVisible();
+
+  await page.getByRole('link', { name: 'Перейти до блоку консультації' }).click();
+  await expect(consultation).toBeInViewport();
+
   await consultation.getByLabel('Ваше ім’я').fill('Тест');
   await consultation.getByLabel('Email').fill('test@example.com');
   await consultation.getByLabel('Телефон').fill('+380971234567');
@@ -72,7 +83,5 @@ test('product cards expand details, offer a call button, and adapt to mobile', a
   const nav = page.getByRole('navigation', { name: 'Головна навігація' });
   await expect(nav).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Калькулятор даху' })).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'Зателефонувати +380971234567' }),
-  ).toBeVisible();
+  await expect(floatingCall).toBeVisible();
 });

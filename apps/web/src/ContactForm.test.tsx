@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ContactForm from './ContactForm.tsx';
+import { CONTACT_EMAIL, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -21,10 +22,10 @@ describe('ContactForm', () => {
     render(<ContactForm locale="uk" topic="Консультація щодо обладнання з каталогу" />);
 
     expect(screen.getByRole('heading', { name: 'Потрібна консультація?' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'example@gmail.com' })).toHaveAttribute(
-      'href',
-      'mailto:example@gmail.com',
-    );
+    expect(screen.getByRole('link', { name: PHONE_NUMBER })).toHaveAttribute('href', PHONE_HREF);
+    expect(
+      screen.getByRole('button', { name: `Скопіювати адресу ${CONTACT_EMAIL}` }),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Надіслати повідомлення' }));
 
@@ -33,6 +34,40 @@ describe('ContactForm', () => {
     expect(screen.getByText('Вкажіть коректний номер телефону')).toBeInTheDocument();
     expect(screen.getByText('Напишіть повідомлення')).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('copies the public email address and announces it', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+
+    render(<ContactForm locale="uk" topic="Консультація щодо сонячної системи" />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Скопіювати адресу ${CONTACT_EMAIL}` }),
+    );
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(CONTACT_EMAIL));
+    expect(screen.getByRole('status')).toHaveTextContent('Адресу скопійовано');
+  });
+
+  it('falls back to execCommand when the Clipboard API is unavailable', async () => {
+    vi.stubGlobal('navigator', {});
+    const execCommand = vi.fn().mockReturnValue(true);
+    const originalExecCommand = document.execCommand;
+    document.execCommand = execCommand;
+
+    try {
+      render(<ContactForm locale="en" topic="Consultation about a solar system" />);
+
+      fireEvent.click(
+        screen.getByRole('button', { name: `Copy email address ${CONTACT_EMAIL}` }),
+      );
+
+      await waitFor(() => expect(execCommand).toHaveBeenCalledWith('copy'));
+      expect(screen.getByRole('status')).toHaveTextContent('Address copied');
+    } finally {
+      document.execCommand = originalExecCommand;
+    }
   });
 
   it('sends the separate email and phone fields to the API and shows a success status', async () => {
@@ -136,7 +171,7 @@ describe('ContactForm', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на example@gmail.com напряму.',
+        `Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на ${CONTACT_EMAIL} напряму.`,
       ),
     );
   });

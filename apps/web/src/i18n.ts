@@ -10,6 +10,7 @@ export interface Messages {
   navMenuToggle: string;
   langLabel: string;
   callPhoneLabel: (phone: string) => string;
+  consultationLinkLabel: string;
   homeEyebrow: string;
   homeTitle: string;
   homeSubtitle: string;
@@ -42,8 +43,11 @@ export interface Messages {
   contactSentBody: string;
   contactSendAnother: string;
   contactSendError: string;
-  contactSendErrorConfig: string;
+  contactSendErrorConfig: (email: string) => string;
   contactDirectLabel: string;
+  copyEmailLabel: (email: string) => string;
+  emailCopied: string;
+  emailCopyFailed: string;
   contactTopicHome: string;
   contactTopicCatalog: string;
   contactTopicCalculator: string;
@@ -201,6 +205,7 @@ const uk: Messages = {
   navMenuToggle: 'Меню навігації',
   langLabel: 'Мова інтерфейсу',
   callPhoneLabel: (phone) => `Зателефонувати ${phone}`,
+  consultationLinkLabel: 'Перейти до блоку консультації',
   homeEyebrow: 'Сонячна енергетика під ключ',
   homeTitle: 'Підбираємо сонячні панелі та розраховуємо монтаж під ваш дах',
   homeSubtitle:
@@ -240,9 +245,12 @@ const uk: Messages = {
   contactSendAnother: 'Надіслати ще одне',
   contactSendError:
     'Не вдалося надіслати повідомлення. Перевірте з’єднання і спробуйте ще раз.',
-  contactSendErrorConfig:
-    'Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на example@gmail.com напряму.',
-  contactDirectLabel: 'Або напишіть напряму:',
+  contactSendErrorConfig: (email) =>
+    `Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на ${email} напряму.`,
+  contactDirectLabel: 'Або зв’яжіться напряму:',
+  copyEmailLabel: (email) => `Скопіювати адресу ${email}`,
+  emailCopied: 'Адресу скопійовано',
+  emailCopyFailed: 'Не вдалося скопіювати. Виділіть адресу вручну.',
   contactTopicHome: 'Консультація щодо сонячної системи',
   contactTopicCatalog: 'Консультація щодо обладнання з каталогу',
   contactTopicCalculator: 'Консультація щодо розрахунку даху',
@@ -404,6 +412,7 @@ const en: Messages = {
   navMenuToggle: 'Toggle navigation',
   langLabel: 'Language',
   callPhoneLabel: (phone) => `Call ${phone}`,
+  consultationLinkLabel: 'Go to the consultation form',
   homeEyebrow: 'Residential & Commercial Solar',
   homeTitle: 'Solar panels you can buy and fit accurately on your roof',
   homeSubtitle:
@@ -441,9 +450,12 @@ const en: Messages = {
   contactSentBody: 'Thank you! We received your request and will contact you using the details provided.',
   contactSendAnother: 'Send another message',
   contactSendError: 'Could not send the message. Check your connection and try again.',
-  contactSendErrorConfig:
-    'Message delivery is not configured on the server yet. Please email example@gmail.com directly.',
-  contactDirectLabel: 'Or email us directly:',
+  contactSendErrorConfig: (email) =>
+    `Message delivery is not configured on the server yet. Please email ${email} directly.`,
+  contactDirectLabel: 'Or contact us directly:',
+  copyEmailLabel: (email) => `Copy email address ${email}`,
+  emailCopied: 'Address copied',
+  emailCopyFailed: 'Could not copy the address. Select it manually.',
   contactTopicHome: 'Consultation about a solar system',
   contactTopicCatalog: 'Consultation about catalog equipment',
   contactTopicCalculator: 'Consultation about a roof layout',

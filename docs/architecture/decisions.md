@@ -13,6 +13,22 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-02 — Email contact uses copy-to-clipboard instead of `mailto:`
+
+- **Context:** Clicking the published email address did nothing for visitors whose operating system has no default mail application, which is common on Windows. A `mailto:` link silently fails in that case and there is no way for the site to detect it.
+- **Decision:** Replace the `mailto:` links in the footer and the consultation form with buttons that copy `CONTACT_EMAIL` to the clipboard. A shared `useCopyToClipboard` hook uses `navigator.clipboard.writeText` and falls back to a hidden `textarea` with `document.execCommand('copy')` when the API is missing or blocked (for example on a plain-HTTP origin). Each button shows a `role="status"` confirmation ("Адресу скопійовано" / "Address copied") for 2.5 seconds, or a readable failure message. The phone number keeps its `tel:` link.
+- **Alternatives:** Keeping `mailto:` only (unreliable on machines without a mail client); showing the address as selectable plain text (works everywhere but requires manual selection); a server endpoint that emails the visitor (the form already covers that flow); a browser notification or tooltip (worse support and not announced to screen readers).
+- **Consequences:** Visitors no longer get a pre-filled email composer; they copy the address and paste it into their own mail service. The clipboard API needs a secure context, so the legacy fallback matters for LAN testing. The confirmation resets after 2.5 seconds, and the hook is the one place to change if a different duration or a global toast is wanted later.
+
+### 2026-12-02 — Public contact details come from `VITE_*` variables; floating consultation shortcut
+
+> **Superseded in part** (2026-12-02): the consultation email button now copies the address to the clipboard instead of opening `mailto:`; see *Email contact uses copy-to-clipboard instead of `mailto:`*.
+
+- **Context:** The business wanted to change the published phone number and email without editing code, and visitors on `/catalog` and `/calculator` had to scroll a long way to reach the consultation form. The only call-to-action was the floating phone button.
+- **Decision:** Read the public contact details in `src/contact.ts` from `VITE_CONTACT_PHONE` and `VITE_CONTACT_EMAIL`, falling back to the current values when a variable is unset or blank. List both in `.env.example`; they are public configuration embedded in the frontend build, not secrets. Add a phone (`tel:`) and an email (`mailto:`) button to the top of the consultation form so the section shows the number, and extend the fixed bottom-right stack with a message button below the phone button that scrolls to `#consultation`. The message button is hidden on `/admin`, which has no consultation form.
+- **Alternatives:** Keeping the constants in code (requires a deploy for every number change); reading the values at runtime from an API endpoint (an endpoint and a loading state for two strings); putting them in server-only environment variables (the browser would never see them); a separate "contact" settings table in Postgres (overkill for the MVP).
+- **Consequences:** `VITE_*` values are baked in at build time, so changing them needs a rebuild/redeploy, and they are visible in the bundle by design. The deployment must set them next to the `SMTP_*` variables or the built app keeps the defaults. The message button only works on pages that render `ContactForm`; that is currently every public page.
+
 ### 2026-12-02 — Consultation form sends through SMTP from the API
 
 - **Context:** Visitors must enter an email and a phone number separately, and the request should reach the business inbox immediately instead of opening the visitor's own email client. The earlier `mailto:` form depended on a configured mail client and could not confirm that anything was sent.
