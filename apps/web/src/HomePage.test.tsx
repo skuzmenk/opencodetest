@@ -47,6 +47,7 @@ describe('HomePage', () => {
 
     expect(screen.getByRole('heading', { name: 'Чим ми займаємось' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Топ продажів' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Потрібна консультація?' })).toBeInTheDocument();
     expect(await screen.findByText('Jinko Solar Tiger Neo 440W')).toBeInTheDocument();
     expect(screen.getByText('Huawei SUN2000-5KTL')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Підібрати на дах' })).toHaveAttribute(

@@ -56,6 +56,14 @@ export interface ApiFieldError {
   message: string;
 }
 
+export interface ContactMessageInput {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  topic?: string;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -118,6 +126,14 @@ export async function fetchVersion(signal?: AbortSignal): Promise<VersionInfo> {
 export async function fetchEquipment(signal?: AbortSignal): Promise<Equipment[]> {
   const body = await requestJson<{ equipment: Equipment[] }>('/api/equipment', {}, signal);
   return body.equipment;
+}
+
+export async function sendContactMessage(input: ContactMessageInput): Promise<void> {
+  await requestJson<{ contactMessage: { sent: boolean } }>('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
 }
 
 export async function fetchAdminEquipment(

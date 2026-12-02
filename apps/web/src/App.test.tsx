@@ -170,4 +170,21 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Панель адміністратора');
     expect(screen.getByLabelText('Пароль адміністратора')).toBeInTheDocument();
   });
+
+  it('offers a floating call button and a collapsible mobile navigation', () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ equipment: [] })));
+
+    render(<App />);
+
+    const callLink = screen.getByRole('link', { name: 'Зателефонувати +380971234567' });
+    expect(callLink).toHaveAttribute('href', 'tel:+380971234567');
+
+    const menuToggle = screen.getByRole('button', { name: 'Меню навігації' });
+    expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(menuToggle);
+
+    expect(menuToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(menuToggle).toHaveAttribute('aria-controls', 'primary-navigation');
+  });
 });

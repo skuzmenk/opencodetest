@@ -7,7 +7,9 @@ export interface Messages {
   navCalculator: string;
   navCatalog: string;
   navAdmin: string;
+  navMenuToggle: string;
   langLabel: string;
+  callPhoneLabel: (phone: string) => string;
   homeEyebrow: string;
   homeTitle: string;
   homeSubtitle: string;
@@ -27,6 +29,28 @@ export interface Messages {
   footerContactHeading: string;
   footerLinksHeading: string;
   footerCopyright: string;
+  contactHeading: string;
+  contactIntro: string;
+  contactNameLabel: string;
+  contactEmailLabel: string;
+  contactPhoneLabel: string;
+  contactMessageLabel: string;
+  contactMessagePlaceholder: string;
+  contactSubmit: string;
+  contactSending: string;
+  contactSentTitle: string;
+  contactSentBody: string;
+  contactSendAnother: string;
+  contactSendError: string;
+  contactSendErrorConfig: string;
+  contactDirectLabel: string;
+  contactTopicHome: string;
+  contactTopicCatalog: string;
+  contactTopicCalculator: string;
+  errContactName: string;
+  errContactEmail: string;
+  errContactPhone: string;
+  errContactMessage: string;
   calcEyebrow: string;
   calcTitle: string;
   calcSubtitle: string;
@@ -99,6 +123,17 @@ export interface Messages {
   specPhases: string;
   specPhaseUnit: string;
   specPrice: string;
+  productDetailsShow: string;
+  productDetailsHide: string;
+  specArea: string;
+  specDensity: string;
+  specPricePerWatt: string;
+  specOrientationSize: string;
+  specAcOutput: string;
+  specRecommendedDc: string;
+  specPricePerKw: string;
+  specAvailability: string;
+  specAvailabilityActive: string;
   usePanelInCalc: string;
   useInverterInCalc: string;
   adminTitle: string;
@@ -163,7 +198,9 @@ const uk: Messages = {
   navCalculator: 'Калькулятор даху',
   navCatalog: 'Каталог панелей',
   navAdmin: 'Адмінка',
+  navMenuToggle: 'Меню навігації',
   langLabel: 'Мова інтерфейсу',
+  callPhoneLabel: (phone) => `Зателефонувати ${phone}`,
   homeEyebrow: 'Сонячна енергетика під ключ',
   homeTitle: 'Підбираємо сонячні панелі та розраховуємо монтаж під ваш дах',
   homeSubtitle:
@@ -187,6 +224,32 @@ const uk: Messages = {
   footerContactHeading: 'Контакти',
   footerLinksHeading: 'Навігація',
   footerCopyright: '© 2026 SolarFit. Обладнання та розрахунок сонячних систем.',
+  contactHeading: 'Потрібна консультація?',
+  contactIntro:
+    'Залиште email і телефон та коротко опишіть запит — ми одразу отримаємо його на пошту й відповімо щодо обладнання, монтажу чи розрахунку.',
+  contactNameLabel: 'Ваше ім’я',
+  contactEmailLabel: 'Email',
+  contactPhoneLabel: 'Телефон',
+  contactMessageLabel: 'Повідомлення',
+  contactMessagePlaceholder: 'Наприклад: цікавить комплект на 10 кВт для даху з черепиці…',
+  contactSubmit: 'Надіслати повідомлення',
+  contactSending: 'Надсилаємо…',
+  contactSentTitle: 'Повідомлення надіслано',
+  contactSentBody:
+    'Дякуємо! Ми отримали ваш запит і зв’яжемося з вами за вказаними контактами.',
+  contactSendAnother: 'Надіслати ще одне',
+  contactSendError:
+    'Не вдалося надіслати повідомлення. Перевірте з’єднання і спробуйте ще раз.',
+  contactSendErrorConfig:
+    'Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на example@gmail.com напряму.',
+  contactDirectLabel: 'Або напишіть напряму:',
+  contactTopicHome: 'Консультація щодо сонячної системи',
+  contactTopicCatalog: 'Консультація щодо обладнання з каталогу',
+  contactTopicCalculator: 'Консультація щодо розрахунку даху',
+  errContactName: 'Вкажіть ім’я',
+  errContactEmail: 'Вкажіть коректний email',
+  errContactPhone: 'Вкажіть коректний номер телефону',
+  errContactMessage: 'Напишіть повідомлення',
   calcEyebrow: 'Підбір та розрахунок системи',
   calcTitle: 'Перевірте, які панелі підійдуть на ваш дах',
   calcSubtitle:
@@ -262,6 +325,17 @@ const uk: Messages = {
   specPhases: 'Кількість фаз',
   specPhaseUnit: 'фазн.',
   specPrice: 'Ціна',
+  productDetailsShow: 'Характеристики',
+  productDetailsHide: 'Згорнути',
+  specArea: 'Площа модуля',
+  specDensity: 'Питома потужність',
+  specPricePerWatt: 'Ціна за Вт',
+  specOrientationSize: 'Розміри (м)',
+  specAcOutput: 'Вихідна потужність',
+  specRecommendedDc: 'Реком. DC масив',
+  specPricePerKw: 'Ціна за кВт',
+  specAvailability: 'Статус',
+  specAvailabilityActive: 'В наявності · готово до монтажу',
   usePanelInCalc: 'Підібрати на дах',
   useInverterInCalc: 'Обрати в калькуляторі',
   adminTitle: 'Панель адміністратора',
@@ -327,7 +401,9 @@ const en: Messages = {
   navCalculator: 'Calculator',
   navCatalog: 'Catalog',
   navAdmin: 'Admin Mode',
+  navMenuToggle: 'Toggle navigation',
   langLabel: 'Language',
+  callPhoneLabel: (phone) => `Call ${phone}`,
   homeEyebrow: 'Residential & Commercial Solar',
   homeTitle: 'Solar panels you can buy and fit accurately on your roof',
   homeSubtitle:
@@ -351,6 +427,30 @@ const en: Messages = {
   footerContactHeading: 'Contact',
   footerLinksHeading: 'Navigation',
   footerCopyright: '© 2026 SolarFit. Solar equipment catalog and roof-fit sizing.',
+  contactHeading: 'Need a consultation?',
+  contactIntro:
+    'Leave your email and phone number plus a short request — it goes straight to our inbox and we reply about equipment, installation or the roof layout.',
+  contactNameLabel: 'Your name',
+  contactEmailLabel: 'Email',
+  contactPhoneLabel: 'Phone',
+  contactMessageLabel: 'Message',
+  contactMessagePlaceholder: 'For example: I am interested in a 10 kW kit for a tiled roof…',
+  contactSubmit: 'Send message',
+  contactSending: 'Sending…',
+  contactSentTitle: 'Message sent',
+  contactSentBody: 'Thank you! We received your request and will contact you using the details provided.',
+  contactSendAnother: 'Send another message',
+  contactSendError: 'Could not send the message. Check your connection and try again.',
+  contactSendErrorConfig:
+    'Message delivery is not configured on the server yet. Please email example@gmail.com directly.',
+  contactDirectLabel: 'Or email us directly:',
+  contactTopicHome: 'Consultation about a solar system',
+  contactTopicCatalog: 'Consultation about catalog equipment',
+  contactTopicCalculator: 'Consultation about a roof layout',
+  errContactName: 'Enter your name',
+  errContactEmail: 'Enter a valid email address',
+  errContactPhone: 'Enter a valid phone number',
+  errContactMessage: 'Write a message',
   calcEyebrow: 'Roof & Installation Calculator',
   calcTitle: 'See which solar panels fit your roof',
   calcSubtitle:
@@ -425,6 +525,17 @@ const en: Messages = {
   specPhases: 'Phases',
   specPhaseUnit: 'phase',
   specPrice: 'Price',
+  productDetailsShow: 'Details',
+  productDetailsHide: 'Hide',
+  specArea: 'Module area',
+  specDensity: 'Power density',
+  specPricePerWatt: 'Price per Watt',
+  specOrientationSize: 'Size (m)',
+  specAcOutput: 'AC output',
+  specRecommendedDc: 'Recommended DC',
+  specPricePerKw: 'Price per kW',
+  specAvailability: 'Availability',
+  specAvailabilityActive: 'In stock · ready to install',
   usePanelInCalc: 'Check roof fit',
   useInverterInCalc: 'Use in calculator',
   adminTitle: 'Equipment catalog',

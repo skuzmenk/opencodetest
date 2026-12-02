@@ -14,13 +14,14 @@ This folder records **how** the application is built and **why**. Keep it short 
 
 ## Parts of the system
 
-The equipment catalog (`GET /api/equipment` for Active Equipment and `/api/admin/equipment` for Admin Mode) plus the frontend Home page (`/`), public user catalog (`/catalog`), Roof & Installation Calculator (`/calculator`), bilingual `UA`/`EN` dark-gray shell with `SolarFit` header/footer, and passcode-protected Admin Mode (`/admin`) are implemented. Install quotes persistence (`POST/GET/DELETE /api/quotes`) is not built yet.
+The equipment catalog (`GET /api/equipment` for Active Equipment and `/api/admin/equipment` for Admin Mode), the consultation form (`POST /api/contact` over SMTP), plus the frontend Home page (`/`), public user catalog (`/catalog`), Roof & Installation Calculator (`/calculator`), bilingual `UA`/`EN` dark-gray shell with `SolarFit` header/footer, and passcode-protected Admin Mode (`/admin`) are implemented. Install quotes persistence (`POST/GET/DELETE /api/quotes`) is not built yet.
 
 | Part | Location | Technology |
 | --- | --- | --- |
 | Frontend | `apps/web` | React 19, TypeScript, Vite, Tailwind CSS 4 |
 | Backend | `apps/api` | Node.js, Express 5, TypeScript |
 | Database | Neon Postgres | `pg` driver, numbered SQL migrations (see `data-model.md`) |
+| Email delivery | `apps/api/src/email.ts` | `nodemailer` over SMTP, configured by environment variables |
 | Unit tests | `apps/*/src/**/*.test.ts(x)` | Vitest, React Testing Library, Supertest |
 | End-to-end tests | `e2e/` | Playwright |
 | Workspace | root `package.json` | npm workspaces |
@@ -46,15 +47,15 @@ These rules apply to every part of the application, not just one app.
 
 ### Errors
 
-- A failed request answers with JSON and the correct HTTP status code: `400` for invalid input, `401` when a protected route is called without a valid Admin Passcode, `404` for a missing resource, `500` for an internal failure.
+- A failed request answers with JSON and the correct HTTP status code: `400` for invalid input, `401` when a protected route is called without a valid Admin Passcode, `404` for a missing resource, `500` for an internal failure, `503` when a required service (currently email delivery) is not configured.
 - Never send stack traces or internal error text to the client.
-- The body shape is `{ "error": { "code": "…", "message": "…" } }` with stable `snake_case` codes (`validation_error`, `unauthorized`, `not_found`, `internal_error`). Validation errors add `fields: [{ field, message }]`. Successful responses wrap the resource, for example `{ "equipment": [...] }`. See `backend.md` and `decisions.md`.
+- The body shape is `{ "error": { "code": "…", "message": "…" } }` with stable `snake_case` codes (`validation_error`, `unauthorized`, `not_found`, `internal_error`, `email_not_configured`). Validation errors add `fields: [{ field, message }]`. Successful responses wrap the resource, for example `{ "equipment": [...] }`. See `backend.md` and `decisions.md`.
 
 ### Validation
 
 - The backend validates request input (body, params, query) before using it and answers `400` with per-field details when it is invalid.
 - The frontend shows the validation problem next to the field and never relies on browser defaults alone.
-- Validation is hand-written in `apps/api/src/equipment-validation.ts` and mirrored in the forms, with no validation library. Keep the two in step when a rule changes.
+- Validation is hand-written in `apps/api/src/equipment-validation.ts` and `apps/api/src/contact-validation.ts` and mirrored in the forms, with no validation library. Keep the two in step when a rule changes.
 
 ### Configuration and environment
 
@@ -68,6 +69,12 @@ These rules apply to every part of the application, not just one app.
   | `WEB_PORT` | frontend | Vite dev server port. |
   | `DATABASE_URL` | backend | Postgres connection string, read by `apps/api/src/db.ts` and by `db:migrate` / `db:seed`. |
   | `ADMIN_PASSCODE` | backend | The shared Admin Passcode sent in `X-Admin-Passcode`. Unset means every admin request answers `401`. |
+  | `SMTP_HOST` | backend | SMTP server for the consultation form, for example `smtp.gmail.com`. Unset means `POST /api/contact` answers `503`. |
+  | `SMTP_PORT` | backend | SMTP port; defaults to `587`. Port `465` enables implicit TLS. |
+  | `SMTP_USER` | backend | SMTP login (usually the sending mailbox). |
+  | `SMTP_PASS` | backend | SMTP password or app password. Never committed. |
+  | `CONTACT_TO_EMAIL` | backend | Inbox that receives consultation messages, for example `example@gmail.com`. |
+  | `CONTACT_FROM_EMAIL` | backend | Optional `From` address; defaults to `SMTP_USER`. |
   | `SESSION_SECRET` | — | Deferred with the user accounts it belongs to; not used by the code. |
 
 - Development, tests and production use the same code paths; only the variables differ.

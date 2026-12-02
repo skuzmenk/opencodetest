@@ -48,6 +48,7 @@ describe('CalculatorPage', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Завантаження доступного обладнання…');
     expect(await screen.findByRole('img', { name: '24 панелей (8 × 3)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Потрібна консультація?' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Горизонтальна (Landscape)' }));
     expect(screen.getByRole('img', { name: '20 панелей (5 × 4)' })).toBeInTheDocument();
