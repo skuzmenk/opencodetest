@@ -3,8 +3,11 @@ import CalculatorPage from './CalculatorPage.tsx';
 import CatalogPage from './CatalogPage.tsx';
 import HomePage from './HomePage.tsx';
 import PublicCatalogPage from './PublicCatalogPage.tsx';
-import { CONTACT_EMAIL, CONTACT_MAILTO, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
+import { CONTACT_EMAIL, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
+import { COMPANY_INITIALS, COMPANY_NAME } from './company.ts';
+import { ChatIcon, PhoneIcon } from './icons.tsx';
 import { getMessages, type Locale } from './i18n.ts';
+import { useCopyToClipboard } from './useCopyToClipboard.ts';
 
 function readInitialLocale(): Locale {
   try {
@@ -46,9 +49,9 @@ function Header({
             aria-hidden="true"
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500 text-sm font-extrabold text-zinc-950"
           >
-            SF
+            {COMPANY_INITIALS}
           </span>
-          <span>SolarFit</span>
+          <span>{COMPANY_NAME}</span>
         </a>
 
         <nav
@@ -141,12 +144,13 @@ function Header({
 
 function Footer({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
+  const { status: copyStatus, copy: copyEmail } = useCopyToClipboard();
 
   return (
     <footer className="border-t border-zinc-800 bg-zinc-900 text-zinc-300">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
-          <p className="text-lg font-bold text-zinc-100">SolarFit</p>
+          <p className="text-lg font-bold text-zinc-100">{COMPANY_NAME}</p>
           <p className="mt-2 text-sm text-zinc-400">{m.brandTagline}</p>
         </div>
 
@@ -189,19 +193,32 @@ function Footer({ locale }: { locale: Locale }) {
               </a>
             </li>
             <li>
-              <a
-                href={CONTACT_MAILTO}
+              <button
+                type="button"
+                onClick={() => void copyEmail(CONTACT_EMAIL)}
+                aria-label={m.copyEmailLabel(CONTACT_EMAIL)}
+                title={m.copyEmailLabel(CONTACT_EMAIL)}
                 className="font-medium text-amber-400 hover:text-amber-300"
               >
                 {CONTACT_EMAIL}
-              </a>
+              </button>
+              {copyStatus !== 'idle' && (
+                <span
+                  role="status"
+                  className={`ml-2 text-xs ${
+                    copyStatus === 'copied' ? 'text-emerald-400' : 'text-red-400'
+                  }`}
+                >
+                  {copyStatus === 'copied' ? m.emailCopied : m.emailCopyFailed}
+                </span>
+              )}
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-zinc-800 px-4 py-4 pb-20 text-center text-xs text-zinc-500 sm:pb-4">
-        {m.footerCopyright}
+      <div className="border-t border-zinc-800 px-4 py-4 pb-36 text-center text-xs text-zinc-500 sm:pb-4">
+        {m.footerCopyright(COMPANY_NAME)}
       </div>
     </footer>
   );
@@ -237,25 +254,32 @@ export default function App() {
         <HomePage locale={locale} />
       )}
       <Footer locale={locale} />
-      <a
-        href={PHONE_HREF}
-        aria-label={m.callPhoneLabel(PHONE_NUMBER)}
-        title={m.callPhoneLabel(PHONE_NUMBER)}
-        className="fixed right-4 bottom-4 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-amber-500 text-zinc-950 shadow-lg shadow-black/50 transition hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:right-6 sm:bottom-6"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-          className="h-6 w-6"
+      <div className="fixed right-4 bottom-4 z-50 flex flex-col items-center gap-3 sm:right-6 sm:bottom-6">
+        <a
+          href={PHONE_HREF}
+          aria-label={m.callPhoneLabel(PHONE_NUMBER)}
+          title={m.callPhoneLabel(PHONE_NUMBER)}
+          className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-amber-500 text-zinc-950 shadow-lg shadow-black/50 transition hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
         >
-          <path
-            fillRule="evenodd"
-            d="M1.5 4.5a3 3 0 0 1 3-3h1.372c.86 0 1.61.586 1.855 1.412l1.06 3.536a1.875 1.875 0 0 1-.45 1.851l-1.05 1.05a1.125 1.125 0 0 0-.263 1.086 12.39 12.39 0 0 0 5.42 5.42 1.125 1.125 0 0 0 1.086-.262l1.05-1.05a1.875 1.875 0 0 1 1.851-.451l3.536 1.061a1.875 1.875 0 0 1 1.412 1.855V19.5a3 3 0 0 1-3 3h-.75C9.51 22.5 1.5 14.49 1.5 7.5V4.5Z"
-            clipRule="evenodd"
-          />
-        </svg>
-      </a>
+          <PhoneIcon className="h-6 w-6" />
+        </a>
+        {!isAdmin && (
+          <a
+            href="#consultation"
+            aria-label={m.consultationLinkLabel}
+            title={m.consultationLinkLabel}
+            onClick={(event) => {
+              const section = document.getElementById('consultation');
+              if (!section) return;
+              event.preventDefault();
+              section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-zinc-700 bg-zinc-800 text-amber-400 shadow-lg shadow-black/50 transition hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+          >
+            <ChatIcon className="h-6 w-6" />
+          </a>
+        )}
+      </div>
     </div>
   );
 }

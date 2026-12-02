@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App.tsx';
+import { COMPANY_NAME } from './company.ts';
+import { CONTACT_EMAIL, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -52,6 +54,7 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Чим ми займаємось' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Топ продажів' })).toBeInTheDocument();
     const header = screen.getByRole('banner');
+    expect(within(header).getByRole('link', { name: COMPANY_NAME })).toHaveAttribute('href', '/');
     const nav = within(header).getByRole('navigation', { name: 'Головна навігація' });
     expect(within(nav).getByRole('link', { name: 'Головна' })).toHaveAttribute('href', '/');
     expect(within(nav).getByRole('link', { name: 'Каталог панелей' })).toHaveAttribute(
@@ -65,14 +68,13 @@ describe('App', () => {
     expect(within(header).getByRole('link', { name: 'Адмінка' })).toHaveAttribute('href', '/admin');
 
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: '+380971234567' })).toHaveAttribute(
+    expect(within(footer).getByRole('link', { name: PHONE_NUMBER })).toHaveAttribute(
       'href',
-      'tel:+380971234567',
+      PHONE_HREF,
     );
-    expect(within(footer).getByRole('link', { name: 'example@gmail.com' })).toHaveAttribute(
-      'href',
-      'mailto:example@gmail.com',
-    );
+    expect(
+      within(footer).getByRole('button', { name: `Скопіювати адресу ${CONTACT_EMAIL}` }),
+    ).toBeInTheDocument();
 
     expect(await screen.findByText('Jinko Solar Tiger Neo 440W')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith('/api/equipment', expect.anything());
@@ -171,13 +173,18 @@ describe('App', () => {
     expect(screen.getByLabelText('Пароль адміністратора')).toBeInTheDocument();
   });
 
-  it('offers a floating call button and a collapsible mobile navigation', () => {
+  it('offers floating call and consultation buttons and a collapsible mobile navigation', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ equipment: [] })));
 
     render(<App />);
 
-    const callLink = screen.getByRole('link', { name: 'Зателефонувати +380971234567' });
-    expect(callLink).toHaveAttribute('href', 'tel:+380971234567');
+    const callLink = screen.getByRole('link', { name: `Зателефонувати ${PHONE_NUMBER}` });
+    expect(callLink).toHaveAttribute('href', PHONE_HREF);
+
+    const messageLink = screen.getByRole('link', {
+      name: 'Перейти до блоку консультації',
+    });
+    expect(messageLink).toHaveAttribute('href', '#consultation');
 
     const menuToggle = screen.getByRole('button', { name: 'Меню навігації' });
     expect(menuToggle).toHaveAttribute('aria-expanded', 'false');

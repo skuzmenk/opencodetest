@@ -9,6 +9,8 @@ const webPort = Number(process.env.WEB_PORT) || 5173;
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Read VITE_* variables from the repository root .env, next to the other secrets.
+  envDir: '../../',
   server: {
     port: webPort,
     // Fail loudly if the port is busy instead of silently switching to another one.

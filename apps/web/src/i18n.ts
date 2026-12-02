@@ -10,9 +10,10 @@ export interface Messages {
   navMenuToggle: string;
   langLabel: string;
   callPhoneLabel: (phone: string) => string;
+  consultationLinkLabel: string;
   homeEyebrow: string;
   homeTitle: string;
-  homeSubtitle: string;
+  homeSubtitle: (company: string) => string;
   homeCtaCatalog: string;
   homeCtaCalculator: string;
   homeAboutHeading: string;
@@ -28,7 +29,7 @@ export interface Messages {
   homeTopBadge: string;
   footerContactHeading: string;
   footerLinksHeading: string;
-  footerCopyright: string;
+  footerCopyright: (company: string) => string;
   contactHeading: string;
   contactIntro: string;
   contactNameLabel: string;
@@ -42,8 +43,11 @@ export interface Messages {
   contactSentBody: string;
   contactSendAnother: string;
   contactSendError: string;
-  contactSendErrorConfig: string;
+  contactSendErrorConfig: (email: string) => string;
   contactDirectLabel: string;
+  copyEmailLabel: (email: string) => string;
+  emailCopied: string;
+  emailCopyFailed: string;
   contactTopicHome: string;
   contactTopicCatalog: string;
   contactTopicCalculator: string;
@@ -201,10 +205,11 @@ const uk: Messages = {
   navMenuToggle: 'Меню навігації',
   langLabel: 'Мова інтерфейсу',
   callPhoneLabel: (phone) => `Зателефонувати ${phone}`,
+  consultationLinkLabel: 'Перейти до блоку консультації',
   homeEyebrow: 'Сонячна енергетика під ключ',
   homeTitle: 'Підбираємо сонячні панелі та розраховуємо монтаж під ваш дах',
-  homeSubtitle:
-    'SolarFit допомагає обрати надійні панелі та інвертори для купівлі, перевірити скільки модулів фізично стане на дах і одразу оцінити комплект кріплень.',
+  homeSubtitle: (company) =>
+    `${company} допомагає обрати надійні панелі та інвертори для купівлі, перевірити скільки модулів фізично стане на дах і одразу оцінити комплект кріплень.`,
   homeCtaCatalog: 'Переглянути каталог',
   homeCtaCalculator: 'Відкрити калькулятор',
   homeAboutHeading: 'Чим ми займаємось',
@@ -223,7 +228,7 @@ const uk: Messages = {
   homeTopBadge: 'Топ вибір',
   footerContactHeading: 'Контакти',
   footerLinksHeading: 'Навігація',
-  footerCopyright: '© 2026 SolarFit. Обладнання та розрахунок сонячних систем.',
+  footerCopyright: (company) => `© 2026 ${company}. Обладнання та розрахунок сонячних систем.`,
   contactHeading: 'Потрібна консультація?',
   contactIntro:
     'Залиште email і телефон та коротко опишіть запит — ми одразу отримаємо його на пошту й відповімо щодо обладнання, монтажу чи розрахунку.',
@@ -240,9 +245,12 @@ const uk: Messages = {
   contactSendAnother: 'Надіслати ще одне',
   contactSendError:
     'Не вдалося надіслати повідомлення. Перевірте з’єднання і спробуйте ще раз.',
-  contactSendErrorConfig:
-    'Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на example@gmail.com напряму.',
-  contactDirectLabel: 'Або напишіть напряму:',
+  contactSendErrorConfig: (email) =>
+    `Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на ${email} напряму.`,
+  contactDirectLabel: 'Або зв’яжіться напряму:',
+  copyEmailLabel: (email) => `Скопіювати адресу ${email}`,
+  emailCopied: 'Адресу скопійовано',
+  emailCopyFailed: 'Не вдалося скопіювати. Виділіть адресу вручну.',
   contactTopicHome: 'Консультація щодо сонячної системи',
   contactTopicCatalog: 'Консультація щодо обладнання з каталогу',
   contactTopicCalculator: 'Консультація щодо розрахунку даху',
@@ -404,10 +412,11 @@ const en: Messages = {
   navMenuToggle: 'Toggle navigation',
   langLabel: 'Language',
   callPhoneLabel: (phone) => `Call ${phone}`,
+  consultationLinkLabel: 'Go to the consultation form',
   homeEyebrow: 'Residential & Commercial Solar',
   homeTitle: 'Solar panels you can buy and fit accurately on your roof',
-  homeSubtitle:
-    'SolarFit helps you browse Active Equipment ready for purchase and installation, check exact roof placement, and estimate your mounting Hardware / BOM.',
+  homeSubtitle: (company) =>
+    `${company} helps you browse Active Equipment ready for purchase and installation, check exact roof placement, and estimate your mounting Hardware / BOM.`,
   homeCtaCatalog: 'Browse Catalog',
   homeCtaCalculator: 'Open Calculator',
   homeAboutHeading: 'What we do',
@@ -426,7 +435,8 @@ const en: Messages = {
   homeTopBadge: 'Top choice',
   footerContactHeading: 'Contact',
   footerLinksHeading: 'Navigation',
-  footerCopyright: '© 2026 SolarFit. Solar equipment catalog and roof-fit sizing.',
+  footerCopyright: (company) =>
+    `© 2026 ${company}. Solar equipment catalog and roof-fit sizing.`,
   contactHeading: 'Need a consultation?',
   contactIntro:
     'Leave your email and phone number plus a short request — it goes straight to our inbox and we reply about equipment, installation or the roof layout.',
@@ -441,9 +451,12 @@ const en: Messages = {
   contactSentBody: 'Thank you! We received your request and will contact you using the details provided.',
   contactSendAnother: 'Send another message',
   contactSendError: 'Could not send the message. Check your connection and try again.',
-  contactSendErrorConfig:
-    'Message delivery is not configured on the server yet. Please email example@gmail.com directly.',
-  contactDirectLabel: 'Or email us directly:',
+  contactSendErrorConfig: (email) =>
+    `Message delivery is not configured on the server yet. Please email ${email} directly.`,
+  contactDirectLabel: 'Or contact us directly:',
+  copyEmailLabel: (email) => `Copy email address ${email}`,
+  emailCopied: 'Address copied',
+  emailCopyFailed: 'Could not copy the address. Select it manually.',
   contactTopicHome: 'Consultation about a solar system',
   contactTopicCatalog: 'Consultation about catalog equipment',
   contactTopicCalculator: 'Consultation about a roof layout',

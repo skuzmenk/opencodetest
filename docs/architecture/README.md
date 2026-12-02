@@ -69,6 +69,9 @@ These rules apply to every part of the application, not just one app.
   | `WEB_PORT` | frontend | Vite dev server port. |
   | `DATABASE_URL` | backend | Postgres connection string, read by `apps/api/src/db.ts` and by `db:migrate` / `db:seed`. |
   | `ADMIN_PASSCODE` | backend | The shared Admin Passcode sent in `X-Admin-Passcode`. Unset means every admin request answers `401`. |
+  | `VITE_COMPANY_NAME` | frontend, backend | Public company name in the header, footer, Home page and page title, and in the consultation email subject. The API reads the same variable. Defaults to `SolarFit`. |
+  | `VITE_CONTACT_PHONE` | frontend | Public phone number shown in the footer, the floating call button and the consultation form. Embedded in the frontend build, so not a secret. Defaults to `+380971234567`. |
+  | `VITE_CONTACT_EMAIL` | frontend | Public email address shown in the footer and the consultation form. Embedded in the frontend build, so not a secret. Defaults to `example@gmail.com`. |
   | `SMTP_HOST` | backend | SMTP server for the consultation form, for example `smtp.gmail.com`. Unset means `POST /api/contact` answers `503`. |
   | `SMTP_PORT` | backend | SMTP port; defaults to `587`. Port `465` enables implicit TLS. |
   | `SMTP_USER` | backend | SMTP login (usually the sending mailbox). |

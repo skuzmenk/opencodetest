@@ -50,7 +50,14 @@ function singleLine(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').trim();
 }
 
+// The company name is public branding, so the API reads the same VITE_COMPANY_NAME
+// variable as the frontend and falls back to the original name when it is unset.
+function readCompanyName(): string {
+  return process.env.VITE_COMPANY_NAME?.trim() || 'SolarFit';
+}
+
 export function buildContactEmail(input: ContactMessageInput): ContactEmailContent {
+  const companyName = readCompanyName();
   const lines = [
     `Ім'я: ${input.name}`,
     `Email: ${input.email}`,
@@ -59,10 +66,16 @@ export function buildContactEmail(input: ContactMessageInput): ContactEmailConte
 
   if (input.topic) lines.push(`Сторінка: ${input.topic}`);
 
-  lines.push('', input.message, '', '---', 'Надіслано з форми консультації на сайті SolarFit');
+  lines.push(
+    '',
+    input.message,
+    '',
+    '---',
+    `Надіслано з форми консультації на сайті ${companyName}`,
+  );
 
   return {
-    subject: `SolarFit — консультація: ${singleLine(input.name)}`,
+    subject: `${singleLine(companyName)} — консультація: ${singleLine(input.name)}`,
     text: lines.join('\n'),
   };
 }
