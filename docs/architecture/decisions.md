@@ -13,6 +13,13 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-02 — Company name from `VITE_COMPANY_NAME`
+
+- **Context:** The brand name was hard-coded in the header, footer, Home page subtitle, copyright line, browser tab title and the consultation email subject. Renaming the business meant editing many files and could easily leave one behind.
+- **Decision:** Read one public variable, `VITE_COMPANY_NAME` (fallback `SolarFit`), in `apps/web/src/company.ts`. Derive a two-letter `COMPANY_INITIALS` for the header logo mark, pass the name into the translations that mention it (`homeSubtitle`, `footerCopyright`), and set `document.title` from it in `src/main.tsx`. The API reads the same `VITE_COMPANY_NAME` from `process.env` in `buildContactEmail`, so the email subject and footer follow. Add the variable to `.env.example`.
+- **Alternatives:** Separate frontend and backend variables (two values to keep in sync); a branding table in Postgres (more moving parts for one string); keeping the name in code (the problem being fixed); using `%VITE_COMPANY_NAME%` in `index.html` (Vite leaves the literal placeholder in the built HTML and warns when the variable is unset).
+- **Consequences:** One `.env` change renames the UI and the emails, but the frontend needs a rebuild and the API a restart because both read the value at build/start time. The `VITE_` prefix on the server is deliberate: the name is public branding and one variable brands both sides. The initials are derived (split on spaces, hyphens and camel case), so a one-word name falls back to its first two letters.
+
 ### 2026-12-02 — Email contact uses copy-to-clipboard instead of `mailto:`
 
 - **Context:** Clicking the published email address did nothing for visitors whose operating system has no default mail application, which is common on Windows. A `mailto:` link silently fails in that case and there is no way for the site to detect it.

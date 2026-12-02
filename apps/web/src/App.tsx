@@ -4,6 +4,7 @@ import CatalogPage from './CatalogPage.tsx';
 import HomePage from './HomePage.tsx';
 import PublicCatalogPage from './PublicCatalogPage.tsx';
 import { CONTACT_EMAIL, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
+import { COMPANY_INITIALS, COMPANY_NAME } from './company.ts';
 import { ChatIcon, PhoneIcon } from './icons.tsx';
 import { getMessages, type Locale } from './i18n.ts';
 import { useCopyToClipboard } from './useCopyToClipboard.ts';
@@ -48,9 +49,9 @@ function Header({
             aria-hidden="true"
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500 text-sm font-extrabold text-zinc-950"
           >
-            SF
+            {COMPANY_INITIALS}
           </span>
-          <span>SolarFit</span>
+          <span>{COMPANY_NAME}</span>
         </a>
 
         <nav
@@ -149,7 +150,7 @@ function Footer({ locale }: { locale: Locale }) {
     <footer className="border-t border-zinc-800 bg-zinc-900 text-zinc-300">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
-          <p className="text-lg font-bold text-zinc-100">SolarFit</p>
+          <p className="text-lg font-bold text-zinc-100">{COMPANY_NAME}</p>
           <p className="mt-2 text-sm text-zinc-400">{m.brandTagline}</p>
         </div>
 
@@ -217,7 +218,7 @@ function Footer({ locale }: { locale: Locale }) {
       </div>
 
       <div className="border-t border-zinc-800 px-4 py-4 pb-36 text-center text-xs text-zinc-500 sm:pb-4">
-        {m.footerCopyright}
+        {m.footerCopyright(COMPANY_NAME)}
       </div>
     </footer>
   );

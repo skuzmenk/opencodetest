@@ -24,6 +24,21 @@ describe('buildContactEmail', () => {
     expect(content.text).toContain('Сторінка: Консультація щодо каталогу');
     expect(content.text).toContain('Цікавить комплект на 10 кВт.');
   });
+
+  it('brands the subject and footer with VITE_COMPANY_NAME', () => {
+    vi.stubEnv('VITE_COMPANY_NAME', '  SunWorks  ');
+
+    const content = buildContactEmail({
+      name: 'Олена',
+      email: 'olena@example.com',
+      phone: '+380971234567',
+      message: 'Привіт',
+      topic: 'Консультація щодо каталогу',
+    });
+
+    expect(content.subject).toBe('SunWorks — консультація: Олена');
+    expect(content.text).toContain('на сайті SunWorks');
+  });
 });
 
 describe('readEmailConfig', () => {

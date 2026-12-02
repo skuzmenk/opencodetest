@@ -77,6 +77,8 @@ The consultation form sends email through SMTP. Set `SMTP_HOST`, `SMTP_USER`, `S
 
 The public phone number and email address shown on the site come from `VITE_CONTACT_PHONE` and `VITE_CONTACT_EMAIL` in the same root `.env` (Vite reads it because `apps/web/vite.config.ts` sets `envDir` to the repository root). They are baked into the frontend at build time, so restart the dev servers after changing them and rebuild before deploying. Unset values fall back to `+380971234567` and `example@gmail.com`.
 
+The company name in the header, footer, Home page and browser tab, and in the consultation email subject, comes from `VITE_COMPANY_NAME` (fallback `SolarFit`). The API reads the same variable, so one change renames the whole app; restart the dev servers and rebuild for production.
+
 Run only one app: `npm run dev -w apps/api` or `npm run dev -w apps/web`.
 
 ## Run the production build

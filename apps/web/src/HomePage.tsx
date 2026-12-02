@@ -1,5 +1,6 @@
 import type { Equipment } from './api.ts';
 import ContactForm from './ContactForm.tsx';
+import { COMPANY_NAME } from './company.ts';
 import EquipmentCard from './EquipmentCard.tsx';
 import { getMessages, type Locale } from './i18n.ts';
 import { useEquipmentCatalog } from './useEquipmentCatalog.ts';
@@ -31,7 +32,7 @@ export default function HomePage({ locale }: HomePageProps) {
           {m.homeTitle}
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
-          {m.homeSubtitle}
+          {m.homeSubtitle(COMPANY_NAME)}
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">

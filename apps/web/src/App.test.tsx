@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App.tsx';
+import { COMPANY_NAME } from './company.ts';
 import { CONTACT_EMAIL, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
 
 function jsonResponse(body: unknown, status = 200) {
@@ -53,6 +54,7 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Чим ми займаємось' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Топ продажів' })).toBeInTheDocument();
     const header = screen.getByRole('banner');
+    expect(within(header).getByRole('link', { name: COMPANY_NAME })).toHaveAttribute('href', '/');
     const nav = within(header).getByRole('navigation', { name: 'Головна навігація' });
     expect(within(nav).getByRole('link', { name: 'Головна' })).toHaveAttribute('href', '/');
     expect(within(nav).getByRole('link', { name: 'Каталог панелей' })).toHaveAttribute(

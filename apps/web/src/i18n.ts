@@ -13,7 +13,7 @@ export interface Messages {
   consultationLinkLabel: string;
   homeEyebrow: string;
   homeTitle: string;
-  homeSubtitle: string;
+  homeSubtitle: (company: string) => string;
   homeCtaCatalog: string;
   homeCtaCalculator: string;
   homeAboutHeading: string;
@@ -29,7 +29,7 @@ export interface Messages {
   homeTopBadge: string;
   footerContactHeading: string;
   footerLinksHeading: string;
-  footerCopyright: string;
+  footerCopyright: (company: string) => string;
   contactHeading: string;
   contactIntro: string;
   contactNameLabel: string;
@@ -208,8 +208,8 @@ const uk: Messages = {
   consultationLinkLabel: 'Перейти до блоку консультації',
   homeEyebrow: 'Сонячна енергетика під ключ',
   homeTitle: 'Підбираємо сонячні панелі та розраховуємо монтаж під ваш дах',
-  homeSubtitle:
-    'SolarFit допомагає обрати надійні панелі та інвертори для купівлі, перевірити скільки модулів фізично стане на дах і одразу оцінити комплект кріплень.',
+  homeSubtitle: (company) =>
+    `${company} допомагає обрати надійні панелі та інвертори для купівлі, перевірити скільки модулів фізично стане на дах і одразу оцінити комплект кріплень.`,
   homeCtaCatalog: 'Переглянути каталог',
   homeCtaCalculator: 'Відкрити калькулятор',
   homeAboutHeading: 'Чим ми займаємось',
@@ -228,7 +228,7 @@ const uk: Messages = {
   homeTopBadge: 'Топ вибір',
   footerContactHeading: 'Контакти',
   footerLinksHeading: 'Навігація',
-  footerCopyright: '© 2026 SolarFit. Обладнання та розрахунок сонячних систем.',
+  footerCopyright: (company) => `© 2026 ${company}. Обладнання та розрахунок сонячних систем.`,
   contactHeading: 'Потрібна консультація?',
   contactIntro:
     'Залиште email і телефон та коротко опишіть запит — ми одразу отримаємо його на пошту й відповімо щодо обладнання, монтажу чи розрахунку.',
@@ -415,8 +415,8 @@ const en: Messages = {
   consultationLinkLabel: 'Go to the consultation form',
   homeEyebrow: 'Residential & Commercial Solar',
   homeTitle: 'Solar panels you can buy and fit accurately on your roof',
-  homeSubtitle:
-    'SolarFit helps you browse Active Equipment ready for purchase and installation, check exact roof placement, and estimate your mounting Hardware / BOM.',
+  homeSubtitle: (company) =>
+    `${company} helps you browse Active Equipment ready for purchase and installation, check exact roof placement, and estimate your mounting Hardware / BOM.`,
   homeCtaCatalog: 'Browse Catalog',
   homeCtaCalculator: 'Open Calculator',
   homeAboutHeading: 'What we do',
@@ -435,7 +435,8 @@ const en: Messages = {
   homeTopBadge: 'Top choice',
   footerContactHeading: 'Contact',
   footerLinksHeading: 'Navigation',
-  footerCopyright: '© 2026 SolarFit. Solar equipment catalog and roof-fit sizing.',
+  footerCopyright: (company) =>
+    `© 2026 ${company}. Solar equipment catalog and roof-fit sizing.`,
   contactHeading: 'Need a consultation?',
   contactIntro:
     'Leave your email and phone number plus a short request — it goes straight to our inbox and we reply about equipment, installation or the roof layout.',
