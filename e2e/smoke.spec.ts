@@ -29,7 +29,7 @@ test('loads SolarFit Home page with Ukrainian default, dark theme, footer contac
   await emailButton.click();
   await expect(footer.getByRole('status')).toContainText('Адресу скопійовано');
 
-  await page.getByRole('button', { name: 'EN' }).click();
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Solar panels you can buy and fit accurately on your roof',
   );

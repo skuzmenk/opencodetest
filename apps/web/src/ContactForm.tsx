@@ -23,7 +23,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PREFIX = '+38';
 const PHONE_DIGITS = 10;
 const PHONE_PATTERN = /^0\d{9}$/;
-const SEND_TIMEOUT_MS = 30_000;
 
 // The field holds the 10-digit national number only. A pasted international
 // number such as +380971234567 is reduced to 0971234567.
@@ -37,15 +36,6 @@ function normalizePhoneDigits(value: string): string {
 
 function isPhoneValid(digits: string): boolean {
   return PHONE_PATTERN.test(digits);
-}
-
-function isAbortError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'name' in error &&
-    (error as { name?: unknown }).name === 'AbortError'
-  );
 }
 
 export default function ContactForm({ locale, topic }: ContactFormProps) {
@@ -90,21 +80,14 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
     setSendState('sending');
     setSendError(undefined);
 
-    // A hanging request (SMTP or network problem) must not leave the form stuck.
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
-
     try {
-      await sendContactMessage(
-        {
-          name: name.trim(),
-          email: email.trim(),
-          phone: `${PHONE_PREFIX}${phone}`,
-          message: message.trim(),
-          topic,
-        },
-        controller.signal,
-      );
+      await sendContactMessage({
+        name: name.trim(),
+        email: email.trim(),
+        phone: `${PHONE_PREFIX}${phone}`,
+        message: message.trim(),
+        topic,
+      });
       setName('');
       setEmail('');
       setPhone('');
@@ -113,11 +96,6 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
       setSendState('sent');
     } catch (error) {
       setSendState('idle');
-
-      if (isAbortError(error)) {
-        setSendError(m.contactSendTimeout(CONTACT_EMAIL));
-        return;
-      }
 
       if (error instanceof ApiError && error.fields.length > 0) {
         const next: FieldErrors = {};
@@ -138,8 +116,6 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
           ? m.contactSendErrorConfig(CONTACT_EMAIL)
           : m.contactSendError,
       );
-    } finally {
-      clearTimeout(timeoutId);
     }
   }
 

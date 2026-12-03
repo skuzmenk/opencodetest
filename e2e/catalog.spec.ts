@@ -18,7 +18,7 @@ test('admin adds a panel, archives it and hides it from the public catalog', asy
   const model = 'Test Panel 100W';
 
   await page.goto('/admin');
-  await page.getByRole('button', { name: 'EN' }).click();
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
   await page.getByLabel('Admin passcode').fill(passcode ?? '');
   await page.getByRole('button', { name: 'Unlock catalog' }).click();
 

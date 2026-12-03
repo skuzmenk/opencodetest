@@ -44,7 +44,6 @@ export interface Messages {
   contactSendAnother: string;
   contactSendError: string;
   contactSendErrorConfig: (email: string) => string;
-  contactSendTimeout: (email: string) => string;
   contactDirectLabel: string;
   copyEmailLabel: (email: string) => string;
   emailCopied: string;
@@ -248,8 +247,6 @@ const uk: Messages = {
     'Не вдалося надіслати повідомлення. Перевірте з’єднання і спробуйте ще раз.',
   contactSendErrorConfig: (email) =>
     `Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на ${email} напряму.`,
-  contactSendTimeout: (email) =>
-    `Надсилання перевищило 30 секунд. Перевірте з’єднання і спробуйте ще раз або напишіть на ${email}.`,
   contactDirectLabel: 'Або зв’яжіться напряму:',
   copyEmailLabel: (email) => `Скопіювати адресу ${email}`,
   emailCopied: 'Адресу скопійовано',
@@ -456,8 +453,6 @@ const en: Messages = {
   contactSendError: 'Could not send the message. Check your connection and try again.',
   contactSendErrorConfig: (email) =>
     `Message delivery is not configured on the server yet. Please email ${email} directly.`,
-  contactSendTimeout: (email) =>
-    `Sending took longer than 30 seconds. Check your connection and try again, or email ${email}.`,
   contactDirectLabel: 'Or contact us directly:',
   copyEmailLabel: (email) => `Copy email address ${email}`,
   emailCopied: 'Address copied',

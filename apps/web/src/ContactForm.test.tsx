@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ContactForm from './ContactForm.tsx';
 import { CONTACT_EMAIL, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
@@ -11,7 +11,6 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 afterEach(() => {
-  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -256,34 +255,5 @@ describe('ContactForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Надіслати повідомлення' }));
     expect(screen.getByText('Вкажіть 10 цифр після +38')).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('aborts a request that hangs for 30 seconds and keeps the typed values', async () => {
-    vi.useFakeTimers();
-    const fetchMock = vi.fn<typeof fetch>().mockImplementation((_url, init) => {
-      return new Promise<Response>((_resolve, reject) => {
-        init?.signal?.addEventListener('abort', () => {
-          reject(new DOMException('The operation was aborted.', 'AbortError'));
-        });
-      });
-    });
-    vi.stubGlobal('fetch', fetchMock);
-
-    render(<ContactForm locale="uk" topic="Консультація щодо сонячної системи" />);
-    fillValidForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Надіслати повідомлення' }));
-
-    expect(screen.getByRole('button', { name: 'Надсилаємо…' })).toBeDisabled();
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(30_000);
-    });
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      `Надсилання перевищило 30 секунд. Перевірте з’єднання і спробуйте ще раз або напишіть на ${CONTACT_EMAIL}.`,
-    );
-    expect(screen.getByLabelText('Ваше ім’я')).toHaveValue('Олена');
-    expect(screen.getByLabelText('Телефон')).toHaveValue('0971234567');
-    expect(screen.getByRole('button', { name: 'Надіслати повідомлення' })).toBeEnabled();
   });
 });

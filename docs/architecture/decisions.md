@@ -13,7 +13,16 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-03 — Remove the consultation send timeout
+
+- **Context:** A 30-second client-side abort was added to the consultation form the same day, assuming a slow send meant the mail setup was wrong. It does not: wrong SMTP credentials answer in about a second, while a hang points to a network or SMTP problem. On Render's free tier the first request after sleep can take longer than 30 seconds, so a valid submission would be reported as failed.
+- **Decision:** Remove the client timeout completely: `sendContactMessage` has no `AbortSignal` again, the form waits for the server answer, and the timeout copy is gone from `i18n.ts`. Keep the nodemailer transport timeouts (`connectionTimeout` and `greetingTimeout` 10 s, `socketTimeout` 15 s) because they are invisible to the user and only stop a dead SMTP exchange from holding a server request open. Keep the Ukrainian phone input unchanged.
+- **Alternatives:** Keeping 30 s (false failures after idle periods); raising it to 60 s (still arbitrary and still fails a slow send); a visible countdown (more UI for no benefit).
+- **Consequences:** A request that never gets an answer stays in "Sending…" until the browser or the network gives up; the server-side SMTP timeouts make that unlikely. If a client-side limit is wanted later, it should exceed the hosting cold start and be recorded here again.
+
 ### 2026-12-03 — Ukrainian phone input and a 30-second send timeout
+
+> **Superseded in part** (2026-12-03): the 30-second client timeout was removed; the Ukrainian phone input stays. See *Remove the consultation send timeout*.
 
 - **Context:** The consultation form accepted any 7–15 digits as a phone number, so `123` or a number without a country code could be submitted and the business could not call back. Separately, a request that hung (SMTP or network problem) left the form in the "Sending…" state forever with no way to retry.
 - **Decision:** The phone field shows a static `+38` prefix outside the input and holds exactly 10 national digits starting with `0`. Non-digits are stripped on input, a pasted `+380971234567` / `380971234567` is reduced to `0971234567`, and the request sends `+380971234567`. The server rule stays permissive (7–15 digits) so other API clients are unaffected. `sendContactMessage` accepts an `AbortSignal`; `ContactForm` aborts after `SEND_TIMEOUT_MS = 30_000`, keeps the typed values, shows a timeout message with the public email and re-enables the button. The nodemailer transport gets `connectionTimeout` and `greetingTimeout` of 10 s and a `socketTimeout` of 15 s so the server does not keep a dead exchange open.
