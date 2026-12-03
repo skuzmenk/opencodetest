@@ -1,8 +1,8 @@
 # Feature: Ukrainian phone input for the consultation form
 
 > **Status:** implemented on 2026-12-03 (`ContactForm`, `i18n.ts`, tests and architecture docs).
-> The 30-second send timeout planned in the same feature was **withdrawn** the same day; see
-> `docs/architecture/decisions.md` ("Remove the consultation send timeout").
+> The send timeouts planned in the same feature were **withdrawn** the same day; see
+> `docs/architecture/decisions.md` ("Remove the SMTP transport timeouts").
 
 ## Problem
 
@@ -70,8 +70,8 @@ stays usable by other clients; the 10-digit rule is a form rule. No server chang
   rejected 9-digit and non-`0` numbers, and the unchanged success/error paths.
 - `e2e/catalog-ui.spec.ts`: `+38` is visible, a pasted `+380971234567` is normalised and the
   intercepted request body contains `+380971234567`.
-- `apps/api/src/email.test.ts`: the SMTP transport is created with `connectionTimeout`,
-  `greetingTimeout` and `socketTimeout` (these stay after the client timeout was withdrawn).
+- `apps/api/src/email.test.ts`: the SMTP transport is created from the configured host, port
+  and credentials; no connection, greeting or socket timeout is set.
 
 ## Copy in `i18n.ts`
 

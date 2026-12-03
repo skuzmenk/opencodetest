@@ -93,7 +93,7 @@ describe('readEmailConfig', () => {
 });
 
 describe('sendContactMessage', () => {
-  it('bounds the SMTP exchange with timeouts', async () => {
+  it('sends through an SMTP transport built from the configuration, without timeouts', async () => {
     vi.stubEnv('SMTP_HOST', 'smtp.example.com');
     vi.stubEnv('SMTP_USER', 'sender@example.com');
     vi.stubEnv('SMTP_PASS', 'secret');
@@ -106,12 +106,11 @@ describe('sendContactMessage', () => {
       message: 'Привіт',
     });
 
-    expect(createTransportMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        connectionTimeout: 10_000,
-        greetingTimeout: 10_000,
-        socketTimeout: 15_000,
-      }),
-    );
+    expect(createTransportMock).toHaveBeenCalledWith({
+      host: 'smtp.example.com',
+      port: 587,
+      secure: false,
+      auth: { user: 'sender@example.com', pass: 'secret' },
+    });
   });
 });

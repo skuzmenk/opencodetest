@@ -13,7 +13,16 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-03 — Remove the SMTP transport timeouts
+
+- **Context:** The previous decision removed the 30-second client timeout but kept the nodemailer transport timeouts (`connectionTimeout` and `greetingTimeout` of 10 s, `socketTimeout` of 15 s) to bound a dead SMTP exchange. The product owner then asked for every send timeout to be removed, including these.
+- **Decision:** Create the nodemailer transport with only `host`, `port`, `secure` and `auth`; remove `connectionTimeout`, `greetingTimeout` and `socketTimeout`. Rewrite the `sendContactMessage` test to assert the transport settings and drop the timeout assertion. Update `backend.md`, the contact feature file and the earlier decision entry.
+- **Alternatives:** Keeping the timeouts (rejected by the request); using longer values such as 60 s (still arbitrary and still fails a slow server); a client-side timeout (already removed and would report valid slow sends as failures).
+- **Consequences:** A slow or dead SMTP exchange holds `POST /api/contact` open until the operating system or the network closes the connection; the browser waits with the form in "Sending…" and cannot retry. This is accepted to avoid cutting off valid sends. If a timeout is wanted again, add it with a value that exceeds hosting cold starts and record a new decision.
+
 ### 2026-12-03 — Remove the consultation send timeout
+
+> **Superseded in part** (2026-12-03): the SMTP transport timeouts kept here were removed as well; see *Remove the SMTP transport timeouts*.
 
 - **Context:** A 30-second client-side abort was added to the consultation form the same day, assuming a slow send meant the mail setup was wrong. It does not: wrong SMTP credentials answer in about a second, while a hang points to a network or SMTP problem. On Render's free tier the first request after sleep can take longer than 30 seconds, so a valid submission would be reported as failed.
 - **Decision:** Remove the client timeout completely: `sendContactMessage` has no `AbortSignal` again, the form waits for the server answer, and the timeout copy is gone from `i18n.ts`. Keep the nodemailer transport timeouts (`connectionTimeout` and `greetingTimeout` 10 s, `socketTimeout` 15 s) because they are invisible to the user and only stop a dead SMTP exchange from holding a server request open. Keep the Ukrainian phone input unchanged.
