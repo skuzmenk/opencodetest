@@ -63,6 +63,7 @@ test('product cards expand details, offer a call button, and adapt to mobile', a
 
   await consultation.getByLabel('Ваше ім’я').fill('Тест');
   await consultation.getByLabel('Email').fill('test@example.com');
+  await expect(consultation.getByText('+38', { exact: true })).toBeVisible();
   await consultation.getByLabel('Телефон').fill('+380971234567');
   await consultation.getByLabel('Повідомлення').fill('Потрібна консультація щодо панелей.');
   await consultation.getByRole('button', { name: 'Надіслати повідомлення' }).click();

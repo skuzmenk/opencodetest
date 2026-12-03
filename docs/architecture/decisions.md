@@ -13,6 +13,13 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-03 — Ukrainian phone input and a 30-second send timeout
+
+- **Context:** The consultation form accepted any 7–15 digits as a phone number, so `123` or a number without a country code could be submitted and the business could not call back. Separately, a request that hung (SMTP or network problem) left the form in the "Sending…" state forever with no way to retry.
+- **Decision:** The phone field shows a static `+38` prefix outside the input and holds exactly 10 national digits starting with `0`. Non-digits are stripped on input, a pasted `+380971234567` / `380971234567` is reduced to `0971234567`, and the request sends `+380971234567`. The server rule stays permissive (7–15 digits) so other API clients are unaffected. `sendContactMessage` accepts an `AbortSignal`; `ContactForm` aborts after `SEND_TIMEOUT_MS = 30_000`, keeps the typed values, shows a timeout message with the public email and re-enables the button. The nodemailer transport gets `connectionTimeout` and `greetingTimeout` of 10 s and a `socketTimeout` of 15 s so the server does not keep a dead exchange open.
+- **Alternatives:** Accepting `+380…` inside the field (two formats to validate and display); a phone formatting library (a dependency for one field); a server-only timeout (the user still waits with no feedback); 45–60 s (rejected in favour of the requested 30 s).
+- **Consequences:** Only the form enforces the Ukrainian format; `POST /api/contact` still accepts any 7–15 digit phone. Aborting the browser request does not cancel the server-side send — the nodemailer timeouts bound it instead. On Render's free tier the first request after sleep can exceed 30 s, so that submission may be reported as timed out even though the message arrives; this is accepted because the values stay in the form and the user can resend. The timeout value lives in one constant and in the message text, which must change together.
+
 ### 2026-12-02 — Remove the public Admin Mode link
 
 - **Context:** The header showed an `Admin Mode` button and the footer a matching link on every public page. Visitors do not need it, and it drew attention away from the catalog and calculator. Admin Mode is already protected by the Admin Passcode, so hiding the entry point changes no security property.

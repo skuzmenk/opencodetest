@@ -34,6 +34,7 @@ export interface Messages {
   contactNameLabel: string;
   contactEmailLabel: string;
   contactPhoneLabel: string;
+  phoneHint: string;
   contactMessageLabel: string;
   contactMessagePlaceholder: string;
   contactSubmit: string;
@@ -43,6 +44,7 @@ export interface Messages {
   contactSendAnother: string;
   contactSendError: string;
   contactSendErrorConfig: (email: string) => string;
+  contactSendTimeout: (email: string) => string;
   contactDirectLabel: string;
   copyEmailLabel: (email: string) => string;
   emailCopied: string;
@@ -233,6 +235,7 @@ const uk: Messages = {
   contactNameLabel: 'Ваше ім’я',
   contactEmailLabel: 'Email',
   contactPhoneLabel: 'Телефон',
+  phoneHint: '10 цифр після +38',
   contactMessageLabel: 'Повідомлення',
   contactMessagePlaceholder: 'Наприклад: цікавить комплект на 10 кВт для даху з черепиці…',
   contactSubmit: 'Надіслати повідомлення',
@@ -245,6 +248,8 @@ const uk: Messages = {
     'Не вдалося надіслати повідомлення. Перевірте з’єднання і спробуйте ще раз.',
   contactSendErrorConfig: (email) =>
     `Надсилання повідомлень ще не налаштоване на сервері. Напишіть, будь ласка, на ${email} напряму.`,
+  contactSendTimeout: (email) =>
+    `Надсилання перевищило 30 секунд. Перевірте з’єднання і спробуйте ще раз або напишіть на ${email}.`,
   contactDirectLabel: 'Або зв’яжіться напряму:',
   copyEmailLabel: (email) => `Скопіювати адресу ${email}`,
   emailCopied: 'Адресу скопійовано',
@@ -254,7 +259,7 @@ const uk: Messages = {
   contactTopicCalculator: 'Консультація щодо розрахунку даху',
   errContactName: 'Вкажіть ім’я',
   errContactEmail: 'Вкажіть коректний email',
-  errContactPhone: 'Вкажіть коректний номер телефону',
+  errContactPhone: 'Вкажіть 10 цифр після +38',
   errContactMessage: 'Напишіть повідомлення',
   calcEyebrow: 'Підбір та розрахунок системи',
   calcTitle: 'Перевірте, які панелі підійдуть на ваш дах',
@@ -440,6 +445,7 @@ const en: Messages = {
   contactNameLabel: 'Your name',
   contactEmailLabel: 'Email',
   contactPhoneLabel: 'Phone',
+  phoneHint: '10 digits after +38',
   contactMessageLabel: 'Message',
   contactMessagePlaceholder: 'For example: I am interested in a 10 kW kit for a tiled roof…',
   contactSubmit: 'Send message',
@@ -450,6 +456,8 @@ const en: Messages = {
   contactSendError: 'Could not send the message. Check your connection and try again.',
   contactSendErrorConfig: (email) =>
     `Message delivery is not configured on the server yet. Please email ${email} directly.`,
+  contactSendTimeout: (email) =>
+    `Sending took longer than 30 seconds. Check your connection and try again, or email ${email}.`,
   contactDirectLabel: 'Or contact us directly:',
   copyEmailLabel: (email) => `Copy email address ${email}`,
   emailCopied: 'Address copied',
@@ -459,7 +467,7 @@ const en: Messages = {
   contactTopicCalculator: 'Consultation about a roof layout',
   errContactName: 'Enter your name',
   errContactEmail: 'Enter a valid email address',
-  errContactPhone: 'Enter a valid phone number',
+  errContactPhone: 'Enter 10 digits after +38',
   errContactMessage: 'Write a message',
   calcEyebrow: 'Roof & Installation Calculator',
   calcTitle: 'See which solar panels fit your roof',

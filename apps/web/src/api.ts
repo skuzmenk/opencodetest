@@ -128,12 +128,19 @@ export async function fetchEquipment(signal?: AbortSignal): Promise<Equipment[]>
   return body.equipment;
 }
 
-export async function sendContactMessage(input: ContactMessageInput): Promise<void> {
-  await requestJson<{ contactMessage: { sent: boolean } }>('/api/contact', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
+export async function sendContactMessage(
+  input: ContactMessageInput,
+  signal?: AbortSignal,
+): Promise<void> {
+  await requestJson<{ contactMessage: { sent: boolean } }>(
+    '/api/contact',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+    signal,
+  );
 }
 
 export async function fetchAdminEquipment(

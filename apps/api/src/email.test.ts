@@ -1,5 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EmailNotConfiguredError, buildContactEmail, readEmailConfig } from './email.ts';
+import {
+  EmailNotConfiguredError,
+  buildContactEmail,
+  readEmailConfig,
+  sendContactMessage,
+} from './email.ts';
+
+const createTransportMock = vi.hoisted(() =>
+  vi.fn(() => ({ sendMail: vi.fn().mockResolvedValue(undefined) })),
+);
+
+vi.mock('nodemailer', () => ({
+  default: { createTransport: createTransportMock },
+}));
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -76,5 +89,29 @@ describe('readEmailConfig', () => {
     expect(config.port).toBe(465);
     expect(config.secure).toBe(true);
     expect(config.from).toBe('noreply@example.com');
+  });
+});
+
+describe('sendContactMessage', () => {
+  it('bounds the SMTP exchange with timeouts', async () => {
+    vi.stubEnv('SMTP_HOST', 'smtp.example.com');
+    vi.stubEnv('SMTP_USER', 'sender@example.com');
+    vi.stubEnv('SMTP_PASS', 'secret');
+    vi.stubEnv('CONTACT_TO_EMAIL', 'owner@example.com');
+
+    await sendContactMessage({
+      name: 'Олена',
+      email: 'olena@example.com',
+      phone: '+380971234567',
+      message: 'Привіт',
+    });
+
+    expect(createTransportMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 15_000,
+      }),
+    );
   });
 });
