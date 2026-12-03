@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ContactForm from './ContactForm.tsx';
 import { CONTACT_EMAIL, PHONE_HREF, PHONE_NUMBER } from './contact.ts';
@@ -11,10 +11,22 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 describe('ContactForm', () => {
+  function fillValidForm() {
+    fireEvent.change(screen.getByLabelText('Ваше ім’я'), { target: { value: 'Олена' } });
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'olena@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Телефон'), {
+      target: { value: '0971234567' },
+    });
+    fireEvent.change(screen.getByLabelText('Повідомлення'), { target: { value: 'Привіт' } });
+  }
+
   it('validates the name, email, phone and message before sending anything', () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);
@@ -31,7 +43,7 @@ describe('ContactForm', () => {
 
     expect(screen.getByText('Вкажіть ім’я')).toBeInTheDocument();
     expect(screen.getByText('Вкажіть коректний email')).toBeInTheDocument();
-    expect(screen.getByText('Вкажіть коректний номер телефону')).toBeInTheDocument();
+    expect(screen.getByText('Вкажіть 10 цифр після +38')).toBeInTheDocument();
     expect(screen.getByText('Напишіть повідомлення')).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -102,7 +114,7 @@ describe('ContactForm', () => {
     expect(JSON.parse(String(init?.body))).toEqual({
       name: 'Олена',
       email: 'olena@example.com',
-      phone: '+380 97 123 45 67',
+      phone: '+380971234567',
       message: 'Цікавить комплект на 10 кВт для черепичного даху.',
       topic: 'Консультація щодо розрахунку даху',
     });
@@ -201,5 +213,77 @@ describe('ContactForm', () => {
     return waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent('Message sent'),
     );
+  });
+
+  it('shows the fixed +38 prefix and keeps only 10 digits in the field', () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>());
+
+    render(<ContactForm locale="uk" topic="Консультація щодо сонячної системи" />);
+
+    expect(screen.getByText('+38')).toBeInTheDocument();
+    expect(screen.getByText('10 цифр після +38')).toBeInTheDocument();
+
+    const phoneInput = screen.getByLabelText('Телефон');
+    fireEvent.change(phoneInput, { target: { value: '097abc123-45-67' } });
+    expect(phoneInput).toHaveValue('0971234567');
+
+    fireEvent.change(phoneInput, { target: { value: '09712345678999' } });
+    expect(phoneInput).toHaveValue('0971234567');
+  });
+
+  it('normalises a pasted international number to the 10 national digits', () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>());
+
+    render(<ContactForm locale="uk" topic="Консультація щодо сонячної системи" />);
+
+    const phoneInput = screen.getByLabelText('Телефон');
+    fireEvent.change(phoneInput, { target: { value: '+38 (097) 123-45-67' } });
+    expect(phoneInput).toHaveValue('0971234567');
+  });
+
+  it('rejects a phone number that is not 10 digits starting with 0', () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<ContactForm locale="uk" topic="Консультація щодо сонячної системи" />);
+    fillValidForm();
+
+    fireEvent.change(screen.getByLabelText('Телефон'), { target: { value: '971234567' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Надіслати повідомлення' }));
+    expect(screen.getByText('Вкажіть 10 цифр після +38')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Телефон'), { target: { value: '1971234567' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Надіслати повідомлення' }));
+    expect(screen.getByText('Вкажіть 10 цифр після +38')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('aborts a request that hangs for 30 seconds and keeps the typed values', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation((_url, init) => {
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          reject(new DOMException('The operation was aborted.', 'AbortError'));
+        });
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<ContactForm locale="uk" topic="Консультація щодо сонячної системи" />);
+    fillValidForm();
+    fireEvent.click(screen.getByRole('button', { name: 'Надіслати повідомлення' }));
+
+    expect(screen.getByRole('button', { name: 'Надсилаємо…' })).toBeDisabled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      `Надсилання перевищило 30 секунд. Перевірте з’єднання і спробуйте ще раз або напишіть на ${CONTACT_EMAIL}.`,
+    );
+    expect(screen.getByLabelText('Ваше ім’я')).toHaveValue('Олена');
+    expect(screen.getByLabelText('Телефон')).toHaveValue('0971234567');
+    expect(screen.getByRole('button', { name: 'Надіслати повідомлення' })).toBeEnabled();
   });
 });

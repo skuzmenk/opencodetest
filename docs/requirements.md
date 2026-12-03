@@ -29,7 +29,7 @@ As an installer, I want a generated mounting hardware Bill of Materials (rails, 
 As a user, I want to save my calculated roof design under a project name and view or delete saved quotes later, so that I can compare different panel and inverter options.
 
 3. In Scope (MVP)
-Equipment Catalog: Pre-seeded Supabase database of 6–8 real-world solar panels (wattage, dimensions, price) and 4–5 inverters (AC kW rating, phase, price), exposed via a read-only catalog API.
+Equipment Catalog: Pre-seeded PostgreSQL (Neon) database of 6–8 real-world solar panels (wattage, dimensions, price) and 4–5 inverters (AC kW rating, phase, price), exposed via a read-only catalog API.
 
 Roof & Installation Calculator: Interactive form taking roof dimensions, roof type, orientation toggle, panel choice, and inverter choice to compute grid rows/columns, usable area after safety setbacks, and DC-to-AC ratio status.
 
@@ -37,7 +37,7 @@ Roof & Installation Calculator: Interactive form taking roof dimensions, roof ty
 
 Hardware BOM & Cost Summary: Automated calculation of required aluminum rails (in meters), mid/end clamps, roof hooks, and combined equipment + hardware pricing.
 
-Quote Persistence: Basic CRUD flow to save a calculation snapshot to Supabase (POST /api/quotes), list saved quotes (GET /api/quotes), and delete outdated quotes (DELETE /api/quotes/:id).
+Quote Persistence: Basic CRUD flow to save a calculation snapshot to PostgreSQL (Neon) (POST /api/quotes), list saved quotes (GET /api/quotes), and delete outdated quotes (DELETE /api/quotes/:id).
 
 Admin Mode (Equipment Catalog Manager): A passcode-protected admin page (`/admin`, reached by its direct URL; it has no public link in the header or footer) where the Solar Business Owner can add, edit, archive and restore panels and inverters. Public users view the Home page at `/`, browse Active Equipment at `/catalog`, and size roof layouts at `/calculator`. Archived items and their values stay intact on saved quotes. There is no hard delete.
 

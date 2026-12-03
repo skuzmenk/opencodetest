@@ -20,11 +20,32 @@ type FieldErrors = {
 type SendState = 'idle' | 'sending' | 'sent';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_ALLOWED_PATTERN = /^[+()\d\s.-]+$/;
+const PHONE_PREFIX = '+38';
+const PHONE_DIGITS = 10;
+const PHONE_PATTERN = /^0\d{9}$/;
+const SEND_TIMEOUT_MS = 30_000;
 
-function isPhoneValid(value: string): boolean {
-  const digits = value.replace(/\D/g, '');
-  return PHONE_ALLOWED_PATTERN.test(value) && digits.length >= 7 && digits.length <= 15;
+// The field holds the 10-digit national number only. A pasted international
+// number such as +380971234567 is reduced to 0971234567.
+function normalizePhoneDigits(value: string): string {
+  let digits = value.replace(/\D/g, '');
+  if (digits.length > PHONE_DIGITS && digits.startsWith('38')) {
+    digits = digits.slice(2);
+  }
+  return digits.slice(0, PHONE_DIGITS);
+}
+
+function isPhoneValid(digits: string): boolean {
+  return PHONE_PATTERN.test(digits);
+}
+
+function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    (error as { name?: unknown }).name === 'AbortError'
+  );
 }
 
 export default function ContactForm({ locale, topic }: ContactFormProps) {
@@ -50,7 +71,7 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
 
     if (!name.trim()) next.name = m.errContactName;
     if (!email.trim() || !EMAIL_PATTERN.test(email.trim())) next.email = m.errContactEmail;
-    if (!phone.trim() || !isPhoneValid(phone.trim())) next.phone = m.errContactPhone;
+    if (!isPhoneValid(phone)) next.phone = m.errContactPhone;
     if (!message.trim()) next.message = m.errContactMessage;
 
     setErrors(next);
@@ -69,14 +90,21 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
     setSendState('sending');
     setSendError(undefined);
 
+    // A hanging request (SMTP or network problem) must not leave the form stuck.
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+
     try {
-      await sendContactMessage({
-        name: name.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        message: message.trim(),
-        topic,
-      });
+      await sendContactMessage(
+        {
+          name: name.trim(),
+          email: email.trim(),
+          phone: `${PHONE_PREFIX}${phone}`,
+          message: message.trim(),
+          topic,
+        },
+        controller.signal,
+      );
       setName('');
       setEmail('');
       setPhone('');
@@ -85,6 +113,11 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
       setSendState('sent');
     } catch (error) {
       setSendState('idle');
+
+      if (isAbortError(error)) {
+        setSendError(m.contactSendTimeout(CONTACT_EMAIL));
+        return;
+      }
 
       if (error instanceof ApiError && error.fields.length > 0) {
         const next: FieldErrors = {};
@@ -105,11 +138,15 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
           ? m.contactSendErrorConfig(CONTACT_EMAIL)
           : m.contactSendError,
       );
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 
   const inputClass =
     'mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none';
+  const phoneInputClass =
+    'w-full rounded-r-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none';
   const errorClass = 'mt-1 text-xs text-red-400';
   const isSending = sendState === 'sending';
 
@@ -229,20 +266,31 @@ export default function ContactForm({ locale, topic }: ContactFormProps) {
             <label htmlFor={phoneId} className="block text-sm font-medium text-zinc-300">
               {m.contactPhoneLabel}
             </label>
-            <input
-              id={phoneId}
-              type="tel"
-              autoComplete="tel"
-              maxLength={40}
-              value={phone}
-              onChange={(event) => {
-                setPhone(event.target.value);
-                clearFieldError('phone');
-              }}
-              aria-invalid={Boolean(errors.phone)}
-              aria-describedby={errors.phone ? `${phoneId}-error` : undefined}
-              className={inputClass}
-            />
+            <div className="mt-1 flex">
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center rounded-l-lg border border-r-0 border-zinc-700 bg-zinc-800 px-3 text-sm font-semibold text-zinc-400"
+              >
+                {PHONE_PREFIX}
+              </span>
+              <input
+                id={phoneId}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                value={phone}
+                onChange={(event) => {
+                  setPhone(normalizePhoneDigits(event.target.value));
+                  clearFieldError('phone');
+                }}
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={`${phoneId}-hint${errors.phone ? ` ${phoneId}-error` : ''}`}
+                className={phoneInputClass}
+              />
+            </div>
+            <p id={`${phoneId}-hint`} className="mt-1 text-xs text-zinc-500">
+              {m.phoneHint}
+            </p>
             {errors.phone && (
               <p id={`${phoneId}-error`} className={errorClass}>
                 {errors.phone}

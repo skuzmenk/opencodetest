@@ -87,6 +87,11 @@ export async function sendContactMessage(input: ContactMessageInput): Promise<vo
     port: config.port,
     secure: config.secure,
     auth: { user: config.user, pass: config.pass },
+    // The browser aborts its request after 30 seconds; these keep the server
+    // from holding an SMTP socket open long after that.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
   });
   const content = buildContactEmail(input);
 
