@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   EmailNotConfiguredError,
   buildContactEmail,
@@ -6,9 +6,13 @@ import {
   sendContactMessage,
 } from './email.ts';
 
-const createTransportMock = vi.hoisted(() =>
-  vi.fn(() => ({ sendMail: vi.fn().mockResolvedValue(undefined) })),
-);
+const { createTransportMock, sendMailMock } = vi.hoisted(() => {
+  const sendMailMock = vi.fn();
+  return {
+    createTransportMock: vi.fn(() => ({ sendMail: sendMailMock })),
+    sendMailMock,
+  };
+});
 
 vi.mock('nodemailer', () => ({
   default: { createTransport: createTransportMock },
@@ -93,18 +97,26 @@ describe('readEmailConfig', () => {
 });
 
 describe('sendContactMessage', () => {
-  it('sends through an SMTP transport built from the configuration, without timeouts', async () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('starts SMTP delivery without waiting for the mail server', () => {
     vi.stubEnv('SMTP_HOST', 'smtp.example.com');
     vi.stubEnv('SMTP_USER', 'sender@example.com');
     vi.stubEnv('SMTP_PASS', 'secret');
     vi.stubEnv('CONTACT_TO_EMAIL', 'owner@example.com');
+    // A promise that never settles: the call must return anyway.
+    sendMailMock.mockReturnValue(new Promise(() => {}));
 
-    await sendContactMessage({
-      name: 'Олена',
-      email: 'olena@example.com',
-      phone: '+380971234567',
-      message: 'Привіт',
-    });
+    expect(() =>
+      sendContactMessage({
+        name: 'Олена',
+        email: 'olena@example.com',
+        phone: '+380971234567',
+        message: 'Привіт',
+      }),
+    ).not.toThrow();
 
     expect(createTransportMock).toHaveBeenCalledWith({
       host: 'smtp.example.com',
@@ -112,5 +124,47 @@ describe('sendContactMessage', () => {
       secure: false,
       auth: { user: 'sender@example.com', pass: 'secret' },
     });
+    expect(sendMailMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'owner@example.com',
+        replyTo: 'olena@example.com',
+        subject: 'SolarFit — консультація: Олена',
+      }),
+    );
+  });
+
+  it('throws when the SMTP settings are missing', () => {
+    expect(() =>
+      sendContactMessage({
+        name: 'Олена',
+        email: 'olena@example.com',
+        phone: '+380971234567',
+        message: 'Привіт',
+      }),
+    ).toThrow(EmailNotConfiguredError);
+  });
+
+  it('logs a delivery failure instead of rejecting', async () => {
+    vi.stubEnv('SMTP_HOST', 'smtp.example.com');
+    vi.stubEnv('SMTP_USER', 'sender@example.com');
+    vi.stubEnv('SMTP_PASS', 'secret');
+    vi.stubEnv('CONTACT_TO_EMAIL', 'owner@example.com');
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    sendMailMock.mockRejectedValue(new Error('SMTP auth failed'));
+
+    sendContactMessage({
+      name: 'Олена',
+      email: 'olena@example.com',
+      phone: '+380971234567',
+      message: 'Привіт',
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      'Contact email delivery failed:',
+      expect.any(Error),
+    );
+    errorSpy.mockRestore();
   });
 });

@@ -81,7 +81,9 @@ app.post('/api/contact', async (request, response) => {
   }
 
   try {
-    await sendContactMessage(parsed.value);
+    // Delivery continues in the background; only a missing configuration is
+    // reported here, so the visitor does not wait for the SMTP exchange.
+    sendContactMessage(parsed.value);
     response.json({ contactMessage: { sent: true } });
   } catch (error) {
     if (error instanceof EmailNotConfiguredError) {

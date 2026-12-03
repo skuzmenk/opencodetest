@@ -71,7 +71,8 @@ stays usable by other clients; the 10-digit rule is a form rule. No server chang
 - `e2e/catalog-ui.spec.ts`: `+38` is visible, a pasted `+380971234567` is normalised and the
   intercepted request body contains `+380971234567`.
 - `apps/api/src/email.test.ts`: the SMTP transport is created from the configured host, port
-  and credentials; no connection, greeting or socket timeout is set.
+  and credentials; no connection, greeting or socket timeout is set; delivery starts without
+  waiting for the mail server and failures are logged.
 
 ## Copy in `i18n.ts`
 

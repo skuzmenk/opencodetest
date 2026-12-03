@@ -24,7 +24,7 @@ describe('POST /api/contact', () => {
   });
 
   it('sends a valid message and answers with the contact resource', async () => {
-    mockedSendContactMessage.mockResolvedValue(undefined);
+    mockedSendContactMessage.mockReturnValue(undefined);
 
     const response = await request(app)
       .post('/api/contact')
@@ -56,9 +56,9 @@ describe('POST /api/contact', () => {
   });
 
   it('answers 503 when the SMTP settings are not configured', async () => {
-    mockedSendContactMessage.mockRejectedValue(
-      new EmailNotConfiguredError(['SMTP_HOST', 'SMTP_PASS']),
-    );
+    mockedSendContactMessage.mockImplementation(() => {
+      throw new EmailNotConfiguredError(['SMTP_HOST', 'SMTP_PASS']);
+    });
 
     const response = await request(app).post('/api/contact').send(validMessage);
 
@@ -69,10 +69,10 @@ describe('POST /api/contact', () => {
     expect(JSON.stringify(response.body)).not.toContain('SMTP_PASS');
   });
 
-  it('answers 500 without leaking SMTP details when sending fails', async () => {
-    mockedSendContactMessage.mockRejectedValue(
-      new Error('SMTP auth failed for sender@example.com: secret'),
-    );
+  it('answers 500 without leaking SMTP details when delivery cannot start', async () => {
+    mockedSendContactMessage.mockImplementation(() => {
+      throw new Error('SMTP auth failed for sender@example.com: secret');
+    });
 
     const response = await request(app).post('/api/contact').send(validMessage);
 

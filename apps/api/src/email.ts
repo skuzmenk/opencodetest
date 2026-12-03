@@ -80,7 +80,7 @@ export function buildContactEmail(input: ContactMessageInput): ContactEmailConte
   };
 }
 
-export async function sendContactMessage(input: ContactMessageInput): Promise<void> {
+export function sendContactMessage(input: ContactMessageInput): void {
   const config = readEmailConfig();
   const transport = nodemailer.createTransport({
     host: config.host,
@@ -91,11 +91,15 @@ export async function sendContactMessage(input: ContactMessageInput): Promise<vo
   });
   const content = buildContactEmail(input);
 
-  await transport.sendMail({
+  // Deliver in the background so the HTTP response does not wait for the SMTP
+  // handshake and transfer. A failure is logged; the visitor already saw success.
+  void transport.sendMail({
     from: config.from,
     to: config.to,
     replyTo: input.email,
     subject: content.subject,
     text: content.text,
+  }).catch((error: unknown) => {
+    console.error('Contact email delivery failed:', error);
   });
 }

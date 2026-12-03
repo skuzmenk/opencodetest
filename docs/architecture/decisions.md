@@ -13,7 +13,16 @@ Every significant decision — new endpoints, data model, storage, dependencies,
 
 ## Decisions
 
+### 2026-12-03 — Answer the contact form before SMTP delivery finishes
+
+- **Context:** The endpoint awaited the whole SMTP exchange before answering, so the form stayed in "Sending…" for the duration of the mail server handshake and transfer. With the send timeouts removed, a slow server made that wait unbounded.
+- **Decision:** `sendContactMessage` now reads and checks the configuration synchronously, starts `transport.sendMail` and returns without awaiting it; a delivery failure is logged with `console.error`. `POST /api/contact` answers `200` as soon as the input and configuration are valid. The `503` for missing configuration stays; a synchronous failure while creating the transport still answers `500`.
+- **Alternatives:** Keeping the await (the delay being fixed); a connection pool (shortens later sends but keeps the first wait); an email API such as Resend (faster and more reliable, but a new dependency and account); a queue or worker (durable, far more infrastructure than the MVP).
+- **Consequences:** The visitor sees success even if SMTP authentication or delivery later fails; the only record is the server log. A process restart immediately after the response can lose the message. The endpoint no longer reports provider failures, so monitoring depends on the logs. If delivery guarantees matter later, move to a queue or an email API and record a new decision.
+
 ### 2026-12-03 — Remove the SMTP transport timeouts
+
+> **Superseded in part** (2026-12-03): the endpoint no longer waits for SMTP delivery; see *Answer the contact form before SMTP delivery finishes*.
 
 - **Context:** The previous decision removed the 30-second client timeout but kept the nodemailer transport timeouts (`connectionTimeout` and `greetingTimeout` of 10 s, `socketTimeout` of 15 s) to bound a dead SMTP exchange. The product owner then asked for every send timeout to be removed, including these.
 - **Decision:** Create the nodemailer transport with only `host`, `port`, `secure` and `auth`; remove `connectionTimeout`, `greetingTimeout` and `socketTimeout`. Rewrite the `sendContactMessage` test to assert the transport settings and drop the timeout assertion. Update `backend.md`, the contact feature file and the earlier decision entry.
