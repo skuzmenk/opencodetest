@@ -87,8 +87,8 @@ export async function sendContactMessage(input: ContactMessageInput): Promise<vo
     port: config.port,
     secure: config.secure,
     auth: { user: config.user, pass: config.pass },
-    // The browser aborts its request after 30 seconds; these keep the server
-    // from holding an SMTP socket open long after that.
+    // These bound a dead SMTP exchange so it cannot hold the request open.
+    // The browser has no client-side timeout and waits for the server answer.
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,
     socketTimeout: 15_000,
